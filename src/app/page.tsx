@@ -333,8 +333,8 @@ export default function DashboardPage() {
 
         if (json.success && json.data) {
           const serverTs = json.updatedAt ? new Date(json.updatedAt).getTime() : 0;
-          // Aplica do servidor se for mais recente ou se não temos timestamp local definido ou se forçado
-          if (forcar || serverTs >= timestampVersaoLocalRef.current || timestampVersaoLocalRef.current === 0) {
+          // Aplica do servidor se forçado (botão), se a nuvem for estritamente mais recente que a versão local, ou se ainda não temos versão local
+          if (forcar || serverTs > timestampVersaoLocalRef.current || timestampVersaoLocalRef.current === 0) {
             isCarregandoServidorRef.current = true;
             aplicarDados(json.data);
             timestampVersaoLocalRef.current = serverTs;
@@ -380,8 +380,8 @@ export default function DashboardPage() {
     }
     setCarregado(true);
 
-    // Carrega da nuvem forçando atualização para garantir que o navegador sempre tenha o mais recente do Google Sheets!
-    carregarDoServidor(false, true).finally(() => {
+    // Carrega da nuvem de forma inteligente (respeita alterações locais mais recentes, só substitui se a nuvem for mais nova)
+    carregarDoServidor(false, false).finally(() => {
       primeiraCargaConcluidaRef.current = true;
     });
 
@@ -2143,6 +2143,18 @@ export default function DashboardPage() {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
+            <a
+              href="https://docs.google.com/spreadsheets/d/1y2HOD3PuJqpHhoR6j_hs8sweZ09lVX4PZHOptR-5W84/edit"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold border transition bg-emerald-700 hover:bg-emerald-600 border-emerald-500 text-white shadow-sm"
+              title="Abrir Planilha Google de Gestão Financeira (link oficial das informações)"
+            >
+              <ExternalLink className="w-3.5 h-3.5 text-emerald-200" />
+              <span className="hidden sm:inline">Planilha Google</span>
+              <span className="sm:hidden">Planilha</span>
+            </a>
+
             <button
               onClick={() => carregarDoServidor(false, true, true)}
               title="Buscar e atualizar lançamentos diretamente das abas da Planilha Google (Gerenciador, Salários, Poupança)"

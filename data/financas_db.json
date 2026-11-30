@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-30T14:11:39.076Z",
+  "updatedAt": "2026-11-30T14:42:46.832Z",
   "data": {
     "contasCasa": [
       {
@@ -504,18 +504,6 @@
         "recorrente": true
       },
       {
-        "id": "c-dez-carro",
-        "mesAno": "2026-12",
-        "descricao": "Parcela do Carro",
-        "categoria": "Carro",
-        "valor": 1100,
-        "vencimento": "2026-12-20",
-        "quemPaga": "DIV",
-        "pago": false,
-        "status": "PREVISTO",
-        "recorrente": true
-      },
-      {
         "id": "c-dez-internet",
         "mesAno": "2026-12",
         "descricao": "Internet Residencial (Vero)",
@@ -533,18 +521,6 @@
         "descricao": "Telefone Celular Vivo",
         "categoria": "Telefone",
         "valor": 64,
-        "vencimento": "2026-12-10",
-        "quemPaga": "VIC",
-        "pago": false,
-        "status": "PREVISTO",
-        "recorrente": true
-      },
-      {
-        "id": "c-dez-seguro-casa",
-        "mesAno": "2026-12",
-        "descricao": "Seguro Casa",
-        "categoria": "Outros",
-        "valor": 113,
         "vencimento": "2026-12-10",
         "quemPaga": "VIC",
         "pago": false,
@@ -595,6 +571,15 @@
       }
     ],
     "poupanca": [
+      {
+        "id": "1796048897135",
+        "data": "2026-11-27",
+        "descricao": "Pelicula carro",
+        "tipo": "SAIDA",
+        "valor": 800,
+        "categoria": "Metas / Projetos",
+        "status": "CONFIRMADO"
+      },
       {
         "id": "p1",
         "data": "2026-10-01",
@@ -831,27 +816,27 @@
       }
     ],
     "salVictor": {
-      "subsídioBase": 6429.95,
+      "subsídioBase": 6459.67,
       "tipoSubstituicao": "1_SGT",
       "diasSubstituicao": 0,
       "horasExtrasQtd": 0,
       "diasFerias": 0,
-      "diariasQtd": 0,
+      "diariasQtd": 8,
       "descontoBanrisul": 1507.35,
       "outrosDescontosFixos": 123.12,
       "incluirValeRefeicao": false,
       "dependentesIR": 0
     },
     "salLeticia": {
-      "subsídioBase": 6429.95,
-      "tipoSubstituicao": "NENHUMA",
-      "diasSubstituicao": 0,
-      "horasExtrasQtd": 28,
+      "subsídioBase": 6459.67,
+      "tipoSubstituicao": "2_SGT",
+      "diasSubstituicao": 10,
+      "horasExtrasQtd": 40,
       "diasFerias": 0,
       "diariasQtd": 0,
       "descontoBanrisul": 1145.89,
       "outrosDescontosFixos": 0,
-      "incluirValeRefeicao": true,
+      "incluirValeRefeicao": false,
       "dependentesIR": 0
     },
     "comprasCartao": [
@@ -1401,7 +1386,7 @@
         "descricao": "Jaqueline Peter Cas",
         "parcelaInfo": "1/2",
         "valor": 74.95,
-        "quemPaga": "LE",
+        "quemPaga": "POUP",
         "isNova": true
       },
       {
@@ -1698,52 +1683,308 @@
         "quemPaga": "DIV"
       },
       {
-        "id": "fatura-dez-c6-vic",
-        "mesFatura": "2026-12",
-        "banco": "C6 Bank",
-        "data": "2026-12-01",
-        "descricao": "Fatura C6 Victor (Fechamento Dezembro)",
-        "valor": 1805.06,
-        "quemPaga": "VIC",
-        "categoria": "Outros",
-        "parcelaAtual": 1,
-        "totalParcelas": 1
-      },
-      {
-        "id": "fatura-dez-c6-le",
-        "mesFatura": "2026-12",
-        "banco": "C6 Bank",
-        "data": "2026-12-01",
-        "descricao": "Fatura C6 Letícia (Fechamento Dezembro)",
-        "valor": 1494.75,
-        "quemPaga": "LE",
-        "categoria": "Outros",
-        "parcelaAtual": 1,
-        "totalParcelas": 1
-      },
-      {
-        "id": "fatura-dez-sicredi-vic",
+        "id": "sic-dez-1",
         "mesFatura": "2026-12",
         "banco": "Sicredi",
-        "data": "2026-12-01",
-        "descricao": "Fatura Sicredi Victor (Fechamento Dezembro)",
-        "valor": 1799.61,
-        "quemPaga": "VIC",
-        "categoria": "Outros",
-        "parcelaAtual": 1,
-        "totalParcelas": 1
+        "titularCartao": "Cartão Virtual Letícia",
+        "dataCompra": "27/07/2026",
+        "descricao": "Mercadolivre Mercad",
+        "parcelaInfo": "4/4",
+        "valor": 233.26,
+        "quemPaga": "DIV"
       },
       {
-        "id": "fatura-dez-sicredi-le",
+        "id": "sic-dez-2",
         "mesFatura": "2026-12",
         "banco": "Sicredi",
-        "data": "2026-12-01",
-        "descricao": "Fatura Sicredi Letícia (Fechamento Dezembro)",
-        "valor": 1809.62,
-        "quemPaga": "LE",
-        "categoria": "Outros",
-        "parcelaAtual": 1,
-        "totalParcelas": 1
+        "titularCartao": "Cartão Físico Letícia",
+        "dataCompra": "05/08/2026",
+        "descricao": "House Parts Com De",
+        "parcelaInfo": "4/6",
+        "valor": 162.98,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-3",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Cartão Virtual Letícia",
+        "dataCompra": "09/09/2026",
+        "descricao": "Mais Saude",
+        "parcelaInfo": "3/12",
+        "valor": 36.9,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-4",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Cartão Virtual Letícia",
+        "dataCompra": "27/09/2026",
+        "descricao": "Jaqueline Peter Cas",
+        "parcelaInfo": "2/2",
+        "valor": 74.95,
+        "quemPaga": "POUP"
+      },
+      {
+        "id": "sic-dez-5",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Cartão Físico Letícia",
+        "dataCompra": "07/10/2026",
+        "descricao": "Agropecuaria E Ferr",
+        "parcelaInfo": "2/2",
+        "valor": 79.89,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-6",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Cartão Físico Letícia",
+        "dataCompra": "08/10/2026",
+        "descricao": "App Edprea",
+        "parcelaInfo": "2/3",
+        "valor": 29.98,
+        "quemPaga": "LE"
+      },
+      {
+        "id": "sic-dez-7",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Cartão Físico Letícia",
+        "dataCompra": "17/10/2026",
+        "descricao": "Rd Saude Online",
+        "parcelaInfo": "2/3",
+        "valor": 44.29,
+        "quemPaga": "LE"
+      },
+      {
+        "id": "c6-dez-1",
+        "mesFatura": "2026-12",
+        "banco": "C6 Bank",
+        "titularCartao": "Letícia Roque",
+        "dataCompra": "27/02/2026",
+        "descricao": "OTICAS CAROL",
+        "parcelaInfo": "9/10",
+        "valor": 156.1,
+        "quemPaga": "LE"
+      },
+      {
+        "id": "c6-dez-2",
+        "mesFatura": "2026-12",
+        "banco": "C6 Bank",
+        "titularCartao": "Letícia Roque",
+        "dataCompra": "18/08/2026",
+        "descricao": "HAVAN TRAMANDAI",
+        "parcelaInfo": "4/4",
+        "valor": 52.23,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "c6-dez-3",
+        "mesFatura": "2026-12",
+        "banco": "C6 Bank",
+        "titularCartao": "Letícia Roque",
+        "dataCompra": "09/09/2026",
+        "descricao": "63261442PAULO",
+        "parcelaInfo": "3/4",
+        "valor": 344.5,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "c6-dez-4",
+        "mesFatura": "2026-12",
+        "banco": "C6 Bank",
+        "titularCartao": "Letícia Roque",
+        "dataCompra": "12/09/2026",
+        "descricao": "2ASICS - LOJA NOVO HAM",
+        "parcelaInfo": "3/5",
+        "valor": 102.77,
+        "quemPaga": "LE"
+      },
+      {
+        "id": "c6-dez-5",
+        "mesFatura": "2026-12",
+        "banco": "C6 Bank",
+        "titularCartao": "Victor Roque",
+        "dataCompra": "06/12/2025",
+        "descricao": "GLOBO PREMIERE",
+        "parcelaInfo": "12/12",
+        "valor": 29.9,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "c6-dez-6",
+        "mesFatura": "2026-12",
+        "banco": "C6 Bank",
+        "titularCartao": "Victor Roque",
+        "dataCompra": "06/12/2025",
+        "descricao": "GLOBO GLOBOPLAY",
+        "parcelaInfo": "12/12",
+        "valor": 29.9,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "c6-dez-7",
+        "mesFatura": "2026-12",
+        "banco": "C6 Bank",
+        "titularCartao": "Victor Roque",
+        "dataCompra": "27/02/2026",
+        "descricao": "OTICAS CAROL",
+        "parcelaInfo": "9/10",
+        "valor": 72.9,
+        "quemPaga": "VIC"
+      },
+      {
+        "id": "c6-dez-8",
+        "mesFatura": "2026-12",
+        "banco": "C6 Bank",
+        "titularCartao": "Victor Roque",
+        "dataCompra": "08/04/2026",
+        "descricao": "RS ADVENTURE LTDA",
+        "parcelaInfo": "8/10",
+        "valor": 119.8,
+        "quemPaga": "VIC"
+      },
+      {
+        "id": "c6-dez-9",
+        "mesFatura": "2026-12",
+        "banco": "C6 Bank",
+        "titularCartao": "Victor Roque",
+        "dataCompra": "10/06/2026",
+        "descricao": "HEMO CORD",
+        "parcelaInfo": "6/10",
+        "valor": 207,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "c6-dez-10",
+        "mesFatura": "2026-12",
+        "banco": "C6 Bank",
+        "titularCartao": "Victor Roque",
+        "dataCompra": "10/06/2026",
+        "descricao": "HEMO CORD",
+        "parcelaInfo": "6/10",
+        "valor": 63,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "c6-dez-11",
+        "mesFatura": "2026-12",
+        "banco": "C6 Bank",
+        "titularCartao": "Victor Roque",
+        "dataCompra": "05/07/2026",
+        "descricao": "63173484WILLIAM",
+        "parcelaInfo": "5/5",
+        "valor": 278.2,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "c6-dez-12",
+        "mesFatura": "2026-12",
+        "banco": "C6 Bank",
+        "titularCartao": "Victor Roque",
+        "dataCompra": "07/08/2026",
+        "descricao": "AJJ GONSALVES DEWES LT",
+        "parcelaInfo": "4/12",
+        "valor": 374.08,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "c6-dez-13",
+        "mesFatura": "2026-12",
+        "banco": "C6 Bank",
+        "titularCartao": "Victor Roque",
+        "dataCompra": "11/08/2026",
+        "descricao": "IMAGGI REDEMAC",
+        "parcelaInfo": "4/5",
+        "valor": 79.76,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "c6-dez-14",
+        "mesFatura": "2026-12",
+        "banco": "C6 Bank",
+        "titularCartao": "Victor Roque",
+        "dataCompra": "12/09/2026",
+        "descricao": "ME.LINDA-N.HAMB.RINCAO",
+        "parcelaInfo": "3/4",
+        "valor": 53.14,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "c6-dez-15",
+        "mesFatura": "2026-12",
+        "banco": "C6 Bank",
+        "titularCartao": "Victor Roque",
+        "dataCompra": "12/09/2026",
+        "descricao": "ADIDAS NOVO HAMBURGO",
+        "parcelaInfo": "3/5",
+        "valor": 84.02,
+        "quemPaga": "VIC"
+      },
+      {
+        "id": "c6-dez-16",
+        "mesFatura": "2026-12",
+        "banco": "C6 Bank",
+        "titularCartao": "Victor Roque",
+        "dataCompra": "13/09/2026",
+        "descricao": "MERCADO*MERCADOLIVRE",
+        "parcelaInfo": "3/10",
+        "valor": 105.01,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "c6-dez-17",
+        "mesFatura": "2026-12",
+        "banco": "C6 Bank",
+        "titularCartao": "Victor Roque",
+        "dataCompra": "04/10/2026",
+        "descricao": "EBN *PLAYSTATION",
+        "parcelaInfo": "2/4",
+        "valor": 87.25,
+        "quemPaga": "VIC"
+      },
+      {
+        "id": "c6-dez-18",
+        "mesFatura": "2026-12",
+        "banco": "C6 Bank",
+        "titularCartao": "Victor Roque",
+        "dataCompra": "05/10/2026",
+        "descricao": "APPLE.COM/BILL",
+        "valor": 64.9,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "c6-dez-19",
+        "mesFatura": "2026-12",
+        "banco": "C6 Bank",
+        "titularCartao": "Victor Roque",
+        "dataCompra": "11/10/2026",
+        "descricao": "UBER *ONE MEMBERSHIP U",
+        "valor": 12.9,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "c6-dez-20",
+        "mesFatura": "2026-12",
+        "banco": "C6 Bank",
+        "titularCartao": "Victor Roque",
+        "dataCompra": "22/10/2026",
+        "descricao": "GOOGLE YOUTUBEPREMIUM",
+        "valor": 16.9,
+        "quemPaga": "VIC"
+      },
+      {
+        "id": "c6-dez-21",
+        "mesFatura": "2026-12",
+        "banco": "C6 Bank",
+        "titularCartao": "Victor Roque",
+        "dataCompra": "27/10/2026",
+        "descricao": "AMAZON PRIME CANAIS",
+        "valor": 34.9,
+        "quemPaga": "DIV"
       }
     ],
     "contracheques": {
@@ -1765,61 +2006,47 @@
       },
       "2026-12": {
         "victorConfirmado": true,
-        "victorValorReal": 3208.58,
+        "victorValorReal": 3251.05,
         "victorExtras": [
           {
             "id": "ext-dez-mae",
             "descricao": "Empréstimo mãe",
             "valor": 300
-          },
-          {
-            "id": "ext-dez-ajuste",
-            "descricao": "Diárias / Ajuste Recebimento",
-            "valor": 1206.42
           }
         ],
-        "victorGanhosExtras": 1506.42,
-        "victorSalarioLiquidoFinal": 4715,
+        "victorGanhosExtras": 300,
+        "victorSalarioLiquidoFinal": 5159.13,
         "victorParams": {
           "subsídioBase": 6459.67,
           "tipoSubstituicao": "1_SGT",
           "diasSubstituicao": 0,
           "horasExtrasQtd": 0,
           "diasFerias": 0,
-          "diariasQtd": 0,
+          "diariasQtd": 8,
           "descontoBanrisul": 1507.35,
           "outrosDescontosFixos": 123.12,
           "incluirValeRefeicao": false,
           "dependentesIR": 0
         },
         "leticiaConfirmada": true,
-        "leticiaValorReal": 3683.21,
-        "leticiaExtras": [
-          {
-            "id": "ext-dez-va",
-            "descricao": "Vale Alimentação",
-            "valor": 426
-          },
-          {
-            "id": "ext-dez-ajuste",
-            "descricao": "Ajuste Recebimento",
-            "valor": 669.63
-          }
-        ],
-        "leticiaGanhosExtras": 1095.63,
-        "leticiaSalarioLiquidoFinal": 4778.84,
+        "leticiaValorReal": 5421.85,
+        "leticiaExtras": [],
+        "leticiaGanhosExtras": 0,
+        "leticiaSalarioLiquidoFinal": 5421.85,
         "leticiaParams": {
           "subsídioBase": 6459.67,
-          "tipoSubstituicao": "NENHUMA",
-          "diasSubstituicao": 0,
-          "horasExtrasQtd": 0,
+          "tipoSubstituicao": "2_SGT",
+          "diasSubstituicao": 10,
+          "horasExtrasQtd": 40,
           "diasFerias": 0,
           "diariasQtd": 0,
           "descontoBanrisul": 1145.89,
           "outrosDescontosFixos": 0,
-          "incluirValeRefeicao": true,
+          "incluirValeRefeicao": false,
           "dependentesIR": 0
-        }
+        },
+        "victorDiferencaCC": -78.84999999999991,
+        "leticiaDiferencaCC": -36.72999999999956
       }
     },
     "faturasPagas": {
@@ -1828,6 +2055,11 @@
       "2026-11-sicredi-vic": true,
       "2026-11-sicredi-le": true
     },
-    "contasExcluidas": []
+    "contasExcluidas": [
+      "2026-12:c-dez-carro",
+      "2026-12:parcela do carro",
+      "2026-12:c-dez-seguro-casa",
+      "2026-12:seguro casa"
+    ]
   }
 }

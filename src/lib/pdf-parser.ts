@@ -668,7 +668,11 @@ export function parsearLinhasFatura(
     const m = line.match(regSicrediTab);
     if (m) {
       const q = m[6].toUpperCase();
-      const quemPaga: Pagador = q.includes("POUP") ? "POUP" : q.startsWith("VIC") ? "VIC" : q.startsWith("LE") ? "LE" : "DIV";
+      const desc = m[3].trim();
+      let quemPaga: Pagador = q.includes("POUP") ? "POUP" : q.startsWith("VIC") ? "VIC" : q.startsWith("LE") ? "LE" : "DIV";
+      if (desc.toUpperCase().includes("JAQUELINE PETER CAS") || desc.toUpperCase().includes("CASAMENTO") || desc.toUpperCase().includes("CAS ")) {
+        quemPaga = "POUP";
+      }
       const val = parseFloat(m[5].replace(/\./g, "").replace(",", "."));
       if (val > 0) {
         resultados.push({
@@ -676,7 +680,7 @@ export function parsearLinhasFatura(
           banco: "Sicredi",
           titularCartao: m[1],
           dataCompra: m[2],
-          descricao: m[3].trim(),
+          descricao: desc,
           parcelaInfo: m[4] || undefined,
           valor: val,
           quemPaga,
@@ -748,8 +752,14 @@ export function parsearLinhasFatura(
       continue;
     }
 
-    let quemPaga: "VIC" | "LE" | "DIV" = "DIV";
+    let quemPaga: "VIC" | "LE" | "DIV" | "POUP" = "DIV";
     if (
+      descUpper.includes("CASAMENTO") ||
+      descUpper.includes("JAQUELINE PETER CAS") ||
+      descUpper.includes("POUP")
+    ) {
+      quemPaga = "POUP";
+    } else if (
       descUpper.includes("ASICS") ||
       descUpper.includes("ME.LINDA") ||
       descUpper.includes("CALCADO") ||
