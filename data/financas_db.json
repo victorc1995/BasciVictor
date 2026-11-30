@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-30T14:42:46.832Z",
+  "updatedAt": "2026-11-30T15:10:53.729Z",
   "data": {
     "contasCasa": [
       {
@@ -1683,83 +1683,6 @@
         "quemPaga": "DIV"
       },
       {
-        "id": "sic-dez-1",
-        "mesFatura": "2026-12",
-        "banco": "Sicredi",
-        "titularCartao": "Cartão Virtual Letícia",
-        "dataCompra": "27/07/2026",
-        "descricao": "Mercadolivre Mercad",
-        "parcelaInfo": "4/4",
-        "valor": 233.26,
-        "quemPaga": "DIV"
-      },
-      {
-        "id": "sic-dez-2",
-        "mesFatura": "2026-12",
-        "banco": "Sicredi",
-        "titularCartao": "Cartão Físico Letícia",
-        "dataCompra": "05/08/2026",
-        "descricao": "House Parts Com De",
-        "parcelaInfo": "4/6",
-        "valor": 162.98,
-        "quemPaga": "DIV"
-      },
-      {
-        "id": "sic-dez-3",
-        "mesFatura": "2026-12",
-        "banco": "Sicredi",
-        "titularCartao": "Cartão Virtual Letícia",
-        "dataCompra": "09/09/2026",
-        "descricao": "Mais Saude",
-        "parcelaInfo": "3/12",
-        "valor": 36.9,
-        "quemPaga": "DIV"
-      },
-      {
-        "id": "sic-dez-4",
-        "mesFatura": "2026-12",
-        "banco": "Sicredi",
-        "titularCartao": "Cartão Virtual Letícia",
-        "dataCompra": "27/09/2026",
-        "descricao": "Jaqueline Peter Cas",
-        "parcelaInfo": "2/2",
-        "valor": 74.95,
-        "quemPaga": "POUP"
-      },
-      {
-        "id": "sic-dez-5",
-        "mesFatura": "2026-12",
-        "banco": "Sicredi",
-        "titularCartao": "Cartão Físico Letícia",
-        "dataCompra": "07/10/2026",
-        "descricao": "Agropecuaria E Ferr",
-        "parcelaInfo": "2/2",
-        "valor": 79.89,
-        "quemPaga": "DIV"
-      },
-      {
-        "id": "sic-dez-6",
-        "mesFatura": "2026-12",
-        "banco": "Sicredi",
-        "titularCartao": "Cartão Físico Letícia",
-        "dataCompra": "08/10/2026",
-        "descricao": "App Edprea",
-        "parcelaInfo": "2/3",
-        "valor": 29.98,
-        "quemPaga": "LE"
-      },
-      {
-        "id": "sic-dez-7",
-        "mesFatura": "2026-12",
-        "banco": "Sicredi",
-        "titularCartao": "Cartão Físico Letícia",
-        "dataCompra": "17/10/2026",
-        "descricao": "Rd Saude Online",
-        "parcelaInfo": "2/3",
-        "valor": 44.29,
-        "quemPaga": "LE"
-      },
-      {
         "id": "c6-dez-1",
         "mesFatura": "2026-12",
         "banco": "C6 Bank",
@@ -1984,6 +1907,627 @@
         "dataCompra": "27/10/2026",
         "descricao": "AMAZON PRIME CANAIS",
         "valor": 34.9,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-1",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "18/11",
+        "descricao": "Zp Greiciel 60332",
+        "valor": 170,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-2",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "18/11",
+        "descricao": "Mais Sexy Lingerie E S",
+        "valor": 198.8,
+        "quemPaga": "LE"
+      },
+      {
+        "id": "sic-dez-3",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "18/11",
+        "descricao": "Vanessa Leal Camargo L",
+        "valor": 105.25,
+        "quemPaga": "LE"
+      },
+      {
+        "id": "sic-dez-4",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "18/11",
+        "descricao": "57 21 23 Pamela Santos",
+        "valor": 100,
+        "quemPaga": "LE"
+      },
+      {
+        "id": "sic-dez-5",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "17/11",
+        "descricao": "C Engel Klein Calca",
+        "parcelaInfo": "01/10",
+        "valor": 14.99,
+        "quemPaga": "LE"
+      },
+      {
+        "id": "sic-dez-6",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "17/11",
+        "descricao": "Carlos Gasparini Ne",
+        "parcelaInfo": "01/04",
+        "valor": 64.74,
+        "quemPaga": "LE"
+      },
+      {
+        "id": "sic-dez-7",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "17/11",
+        "descricao": "Do S Online Panvel Digital",
+        "valor": 42.8,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-8",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "17/11",
+        "descricao": "Zp Sara Lope68219",
+        "valor": 92.87,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-9",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "17/11",
+        "descricao": "Bijuterias Osorio 2 Lt",
+        "valor": 50,
+        "quemPaga": "LE"
+      },
+      {
+        "id": "sic-dez-10",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "16/11",
+        "descricao": "Renner 479 Loja Traman",
+        "valor": 59.9,
+        "quemPaga": "LE"
+      },
+      {
+        "id": "sic-dez-11",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "14/11",
+        "descricao": "Alex Sandro Da Silv",
+        "parcelaInfo": "01/03",
+        "valor": 100.31,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-12",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "14/11",
+        "descricao": "Jaja Supermercado",
+        "valor": 49.44,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-13",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "13/11",
+        "descricao": "Buffon 70",
+        "valor": 93.74,
+        "quemPaga": "VIC"
+      },
+      {
+        "id": "sic-dez-14",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "13/11",
+        "descricao": "Alegre Presencial Viasul",
+        "valor": 6.9,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-15",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "13/11",
+        "descricao": "Pameladasilveira",
+        "valor": 68.18,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-16",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "11/11",
+        "descricao": "Solarredeconstrui",
+        "parcelaInfo": "01/04",
+        "valor": 199.31,
+        "quemPaga": "POUP"
+      },
+      {
+        "id": "sic-dez-17",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "05/11",
+        "descricao": "Asun Comercio De Gene",
+        "valor": 14.67,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-18",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "03/11",
+        "descricao": "Adilso Pereira Dos San",
+        "valor": 45.03,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-19",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "02/11",
+        "descricao": "Jaja Supermercado",
+        "valor": 42.96,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-20",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "31/10",
+        "descricao": "Catia Agliardi Montice",
+        "valor": 25,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-21",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "30/10",
+        "descricao": "Supermercado Asun",
+        "valor": 108.78,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-22",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "26/10",
+        "descricao": "Supermecado Dalpiaz",
+        "valor": 46.37,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-23",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "26/10",
+        "descricao": "Panvel Filil 869",
+        "valor": 46.97,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-24",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "25/10",
+        "descricao": "Supermecado Dalpiaz",
+        "valor": 28.97,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-25",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "25/10",
+        "descricao": "Comercial Samy Ltda",
+        "valor": 49.83,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-26",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "25/10",
+        "descricao": "Comercial Samy Ltda",
+        "valor": 12.4,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-27",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "24/10",
+        "descricao": "Adilso Pereira Dos San",
+        "valor": 42.02,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-28",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "19/10",
+        "descricao": "Bpg Cacaushow",
+        "valor": 142.06,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-29",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "19/10",
+        "descricao": "A Lenha Hamburgueria L",
+        "valor": 94.93,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-30",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "17/10",
+        "descricao": "Rd Saude Online",
+        "parcelaInfo": "02/03",
+        "valor": 44.29,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-31",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "08/10",
+        "descricao": "App Edprea",
+        "parcelaInfo": "02/03",
+        "valor": 29.96,
+        "quemPaga": "LE"
+      },
+      {
+        "id": "sic-dez-32",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "07/10",
+        "descricao": "Agropecuaria E Ferr",
+        "parcelaInfo": "02/02",
+        "valor": 79.89,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-33",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "05/08",
+        "descricao": "House Parts Com De",
+        "parcelaInfo": "04/06",
+        "valor": 162.98,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-34",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "18/11",
+        "descricao": "Paulo Online Dl Uberrides",
+        "valor": 8.12,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-35",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "17/11",
+        "descricao": "Paulo Online Dl Uberrides",
+        "valor": 2.21,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-36",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "16/11",
+        "descricao": "Comercial Samy Ltda",
+        "valor": 19.52,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-37",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "13/11",
+        "descricao": "Paulo Online Uber One Membership U",
+        "valor": 3.99,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-38",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "13/11",
+        "descricao": "Comercial Samy Ltda",
+        "valor": 110.03,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-39",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "12/11",
+        "descricao": "Mundo De Oz Pizzas E E",
+        "valor": 6.5,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-40",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "11/11",
+        "descricao": "Paulo Online Uber One Membership U",
+        "valor": 12.9,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-41",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "09/11",
+        "descricao": "Paulo Online Dl Uberrides",
+        "valor": 7.05,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-42",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "09/11",
+        "descricao": "Paulo Online Uber Cash",
+        "valor": 100,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-43",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "09/11",
+        "descricao": "Paulo Online Dl Uberrides",
+        "valor": 9.04,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-44",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "08/11",
+        "descricao": "Cappta Marcio De Oliv",
+        "valor": 164.89,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-45",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "08/11",
+        "descricao": "Distribuidora De Alime",
+        "valor": 47.9,
+        "quemPaga": "VIC"
+      },
+      {
+        "id": "sic-dez-46",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "08/11",
+        "descricao": "Mundo De Oz Pizzas E E",
+        "valor": 24.99,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-47",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "07/11",
+        "descricao": "Sao Joao Farmacias",
+        "valor": 39.8,
+        "quemPaga": "LE"
+      },
+      {
+        "id": "sic-dez-48",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "07/11",
+        "descricao": "Paulo Online Dl Uberrides",
+        "valor": 3.39,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-49",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "06/11",
+        "descricao": "Supermercados Dalpiaz",
+        "valor": 72.53,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-50",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "01/11",
+        "descricao": "Mundo De Oz Pizzas E E",
+        "valor": 15.99,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-51",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "26/10",
+        "descricao": "Alegre Presencial Star 213 Poa Galeria",
+        "valor": 52.8,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-52",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "26/10",
+        "descricao": "Alegre Presencial Restaurante Rima Sabor",
+        "valor": 128,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-53",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "24/10",
+        "descricao": "Supermercados Dalpiaz",
+        "valor": 34.17,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-54",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "22/10",
+        "descricao": "Paulo Online Uber Cash",
+        "valor": 200,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-55",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "22/10",
+        "descricao": "Paulo Online Dl Uberrides",
+        "valor": 2.58,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-56",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "21/10",
+        "descricao": "Comercial Samy Ltda",
+        "valor": 31.25,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-57",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "14/11",
+        "descricao": "Zp Renata Ko43839",
+        "valor": 100,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-58",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "03/11",
+        "descricao": "Mercadolivre Novidadbr",
+        "valor": 69.9,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-59",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "27/09",
+        "descricao": "Jaqueline Peter Cas",
+        "parcelaInfo": "02/02",
+        "valor": 74.95,
+        "quemPaga": "POUP"
+      },
+      {
+        "id": "sic-dez-60",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "09/09",
+        "descricao": "Mais Saude",
+        "parcelaInfo": "03/12",
+        "valor": 36.9,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "sic-dez-61",
+        "mesFatura": "2026-12",
+        "banco": "Sicredi",
+        "titularCartao": "Sicredi Master",
+        "dataCompra": "27/07",
+        "descricao": "Mercadolivre Mercad",
+        "parcelaInfo": "04/04",
+        "valor": 233.26,
         "quemPaga": "DIV"
       }
     ],

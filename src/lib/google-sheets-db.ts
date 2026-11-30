@@ -204,6 +204,16 @@ export async function saveDatabaseToGoogleSheets(body: any): Promise<{
     throw new Error(`Erro ao gravar dados na planilha Google: ${writeRes.status} - ${errText}`);
   }
 
+  // Espelha automaticamente os dados nas abas visíveis do Google Sheets
+  try {
+    const { syncHumanReadableTabsToGoogleSheets } = await import("./google-sheets-mirror");
+    syncHumanReadableTabsToGoogleSheets(body).catch((err) =>
+      console.warn("Aviso ao espelhar abas legíveis:", err)
+    );
+  } catch (err) {
+    console.warn("Erro ao carregar módulo de espelhamento:", err);
+  }
+
   return {
     success: true,
     updatedAt: payload.updatedAt,
