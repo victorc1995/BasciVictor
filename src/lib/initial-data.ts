@@ -45,21 +45,19 @@ export const INITIAL_CONTRACHEQUES: Record<string, ContrachequeConfirmadoMes> = 
   },
   "2026-12": {
     victorConfirmado: true,
-    victorValorReal: 3208.58,
+    victorValorReal: 3250.74,
     victorExtras: [
-      { id: "ext-dez-mae", descricao: "Empréstimo mãe", valor: 300.00 },
-      { id: "ext-dez-ajuste", descricao: "Diárias / Ajuste Recebimento", valor: 1206.42 },
+      { id: "ext-dez-diarias", descricao: "Extras / Diárias Operação Verão (Dezembro)", valor: 1702.00 },
     ],
-    victorGanhosExtras: 1506.42,
-    victorSalarioLiquidoFinal: 4715.00,
+    victorGanhosExtras: 1702.00,
+    victorSalarioLiquidoFinal: 4952.74,
     leticiaConfirmada: true,
-    leticiaValorReal: 3683.21,
+    leticiaValorReal: 3027.06,
     leticiaExtras: [
-      { id: "ext-dez-va", descricao: "Vale Alimentação", valor: 426.00 },
-      { id: "ext-dez-ajuste", descricao: "Ajuste Recebimento", valor: 669.63 },
+      { id: "ext-dez-diarias-le", descricao: "Extras / Diárias Operação Verão (Dezembro)", valor: 2397.00 },
     ],
-    leticiaGanhosExtras: 1095.63,
-    leticiaSalarioLiquidoFinal: 4778.84,
+    leticiaGanhosExtras: 2397.00,
+    leticiaSalarioLiquidoFinal: 5424.06,
   },
 };
 

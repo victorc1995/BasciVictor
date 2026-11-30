@@ -285,9 +285,14 @@ export async function syncDatabaseFromSpreadsheetTabs(): Promise<{
       }
     }
 
-    const [gerRows] = await Promise.all([
+    let [gerRows, salRows] = await Promise.all([
       fetchTab("Gerenciador"),
+      fetchTab("Salários"),
     ]);
+
+    if (!salRows || salRows.length === 0) {
+      salRows = await fetchTab("Salários & Renda");
+    }
 
     const currentDbRes = await readDatabaseFromGoogleSheets();
     const currentDb = currentDbRes?.data || {};
@@ -345,9 +350,65 @@ export async function syncDatabaseFromSpreadsheetTabs(): Promise<{
       }
     });
 
+    const contrachequesAtualizados = { ...(currentDb.contracheques || {}) };
+
+    if (salRows && salRows.length > 0) {
+      let vicTotal = 0, vicFolha = 0, vicExtras = 0;
+      let leTotal = 0, leFolha = 0, leExtras = 0;
+      let secao: "VICTOR" | "LETICIA" | null = null;
+
+      salRows.forEach((r: any) => {
+        const c0 = (r[0] || "").toString().toUpperCase();
+        const val = parseMoedaBR(r[1]);
+        if (c0.includes("RENDIMENTOS VICTOR")) { secao = "VICTOR"; return; }
+        if (c0.includes("RENDIMENTOS LETÍCIA") || c0.includes("RENDIMENTOS LETICIA")) { secao = "LETICIA"; return; }
+        if (c0.includes("CONSOLIDAÇÃO") || c0.includes("CONSOLIDACAO")) { secao = null; return; }
+
+        if (secao === "VICTOR") {
+          if (c0.includes("TOTAL LÍQUIDO") || c0.includes("TOTAL LIQUIDO")) {
+            vicTotal = val;
+          } else if (c0.includes("LÍQUIDO REGULAR") || c0.includes("LIQUIDO REGULAR")) {
+            vicFolha = val;
+          } else if (c0.includes("EXTRAS") || c0.includes("DIÁRIAS") || c0.includes("DIARIAS")) {
+            vicExtras = val;
+          }
+        } else if (secao === "LETICIA") {
+          if (c0.includes("TOTAL LÍQUIDO") || c0.includes("TOTAL LIQUIDO") || c0.includes("LÍQUIDO LETÍCIA") || c0.includes("LIQUIDO LETICIA")) {
+            leTotal = val;
+          } else if (c0.includes("LÍQUIDO REGULAR") || c0.includes("LIQUIDO REGULAR")) {
+            leFolha = val;
+          } else if (c0.includes("EXTRAS") || c0.includes("DIÁRIAS") || c0.includes("DIARIAS")) {
+            leExtras = val;
+          }
+        }
+      });
+
+      if (vicTotal > 0 || leTotal > 0) {
+        const ccDezExistente = contrachequesAtualizados["2026-12"] || {};
+        contrachequesAtualizados["2026-12"] = {
+          ...ccDezExistente,
+          victorConfirmado: true,
+          victorValorReal: vicFolha || 3250.74,
+          victorGanhosExtras: vicExtras || 1702.0,
+          victorSalarioLiquidoFinal: vicTotal || 4952.74,
+          victorExtras: [
+            { id: "ext-dez-diarias", descricao: "Extras / Diárias Operação Verão (Dezembro)", valor: vicExtras || 1702.0 },
+          ],
+          leticiaConfirmada: true,
+          leticiaValorReal: leFolha || 3027.06,
+          leticiaGanhosExtras: leExtras || 2397.0,
+          leticiaSalarioLiquidoFinal: leTotal || 5424.06,
+          leticiaExtras: [
+            { id: "ext-dez-diarias-le", descricao: "Extras / Diárias Operação Verão (Dezembro)", valor: leExtras || 2397.0 },
+          ],
+        };
+      }
+    }
+
     const payloadAtualizado = {
       ...currentDb,
       contasCasa: contasExistentes,
+      contracheques: contrachequesAtualizados,
     };
 
     const saveRes = await saveDatabaseToGoogleSheets(payloadAtualizado);

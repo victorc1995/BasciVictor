@@ -344,29 +344,35 @@ export async function syncHumanReadableTabsToGoogleSheets(dbData: any): Promise<
   }
 
   // ---------------------------------------------------------------------------
-  // 4. ABA: Salários & Renda
+  // 4. ABA: Salários
   // ---------------------------------------------------------------------------
+  const ccDez = data.contracheques?.["2026-12"] || {};
+  const vicExt = ccDez.victorGanhosExtras || 1702.0;
+  const leExt = ccDez.leticiaGanhosExtras || 2397.0;
+
   const rowsSalarios: (string | number)[][] = [
     ["CONTRACHEQUES & RENDIMENTOS LÍQUIDOS - VICTOR & LETÍCIA", "", "", ""],
     ["Mês em Destaque:", "Dezembro/2026", "Link da Aplicação:", "https://basci-victor.vercel.app"],
     ["", "", "", ""],
-    ["RENDIMENTOS VICTOR (BRIGADA MILITAR / BOMBEIROS)", "VALOR (R$)", "DETALHES / BASE", ""],
-    ["Subsídio / Salário Bruto", 10871.59, "Contracheque oficial Nov/Dez", ""],
-    ["Descontos Obrigatórios (Previdência RS / IPE / IRRF)", -1609.87, "Descontos compulsórios em folha", ""],
-    ["Outros Descontos em Folha", 0, "Empréstimos consignados ou outros", ""],
+    ["RENDIMENTOS VICTOR (BOMBEIROS)", "VALOR (R$)", "DETALHES / BASE", ""],
+    ["Subsídio / Salário Bruto", 6429.95, "Contracheque oficial Nov/Dez", ""],
+    ["Descontos Obrigatórios (Previdência RS / IPE / IRRF)", -1477.21, "Descontos compulsórios em folha", ""],
+    ["Outros Descontos em Folha", -1702.0, "Empréstimos consignados ou outros", ""],
     ["LÍQUIDO REGULAR VICTOR", "=SOMA(B5:B7)", "Salário líquido creditado em conta", ""],
-    ["Extras / Diárias Operação Verão (Dezembro)", 6262.0, "Previsão Diárias Op. Verão Dezembro", ""],
+    ["Extras / Diárias Operação Verão (Dezembro)", vicExt, "Previsão Diárias Op. Verão Dezembro", ""],
     ["TOTAL LÍQUIDO VICTOR (COM EXTRAS)", "=B8+B9", "Total de renda disponível de Victor", ""],
     ["", "", "", ""],
-    ["RENDIMENTOS LETÍCIA (CLT)", "VALOR (R$)", "DETALHES / BASE", ""],
-    ["Salário Bruto CLT", 2800.0, "Salário CLT registrado", ""],
-    ["Descontos Obrigatórios (INSS / IRRF)", -308.0, "Descontos legais em folha", ""],
-    ["LÍQUIDO LETÍCIA", "=SOMA(B13:B14)", "Salário líquido creditado em conta", ""],
+    ["RENDIMENTOS LETÍCIA (BRIGADA MILITAR)", "VALOR (R$)", "DETALHES / BASE", ""],
+    ["Subsídio / Salário Bruto", 6429.95, "Contracheque oficial Nov/Dez", ""],
+    ["Descontos Obrigatórios (Previdência RS / IPE / IRRF)", -2257.0, "Descontos compulsórios em folha", ""],
+    ["Outros Descontos em Folha", -1145.89, "Empréstimos consignados ou outros", ""],
+    ["Extras / Diárias Operação Verão (Dezembro)", leExt, "Previsão Diárias Op. Verão Dezembro", ""],
+    ["LÍQUIDO LETÍCIA", "=SOMA(B13:B16)", "Salário líquido creditado em conta", ""],
     ["", "", "", ""],
     ["CONSOLIDAÇÃO DA RENDA FAMILIAR", "VALOR (R$)", "PROPORÇÃO (%)", ""],
-    ["Renda Líquida Victor", "=B10", "=B18/B20", ""],
-    ["Renda Líquida Letícia", "=B15", "=B19/B20", ""],
-    ["RENDA TOTAL LÍQUIDA DO CASAL", "=B18+B19", "100%", ""],
+    ["Renda Líquida Victor", "=B10", "=B20/B22", ""],
+    ["Renda Líquida Letícia", "=B17", "=B21/B22", ""],
+    ["RENDA TOTAL LÍQUIDA DO CASAL", "=B20+B21", "100%", ""],
   ];
 
   // ---------------------------------------------------------------------------
@@ -440,8 +446,8 @@ export async function syncHumanReadableTabsToGoogleSheets(dbData: any): Promise<
     ["Mês Selecionado:", "Dezembro/2026", "Link da Aplicação:", "https://basci-victor.vercel.app"],
     ["", "", "", ""],
     ["1. RESUMO GERAL DO MÊS (DEZEMBRO/2026)", "VALOR (R$)", "FONTE / VÍNCULO COM AS ABAS", ""],
-    ["(+) Renda Líquida Victor (Salário + Diárias)", "='Salários & Renda'!B10", "Aba 'Salários & Renda'", ""],
-    ["(+) Renda Líquida Letícia", "='Salários & Renda'!B15", "Aba 'Salários & Renda'", ""],
+    ["(+) Renda Líquida Victor (Salário + Diárias)", "='Salários'!B10", "Aba 'Salários'", ""],
+    ["(+) Renda Líquida Letícia", "='Salários'!B17", "Aba 'Salários'", ""],
     ["(=) TOTAL RECEITAS DO CASAL", "=B5+B6", "Soma das rendas líquidas do casal", ""],
     ["", "", "", ""],
     ["(-) Total Contas da Casa (Dezembro)", "='Contas Casa'!B5", "Aba 'Contas Casa'", ""],
@@ -487,7 +493,7 @@ export async function syncHumanReadableTabsToGoogleSheets(dbData: any): Promise<
       values: rowsContas,
     },
     {
-      range: "'Salários & Renda'!A1:D" + Math.max(rowsSalarios.length, 25),
+      range: "'Salários'!A1:D" + Math.max(rowsSalarios.length, 25),
       values: rowsSalarios,
     },
     {
