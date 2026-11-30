@@ -310,7 +310,7 @@ export default function DashboardPage() {
   };
 
   // Carrega a versão mais recente do servidor (/api/finance-data -> Google Sheets)
-  const carregarDoServidor = async (silencioso = false, forcar = false) => {
+  const carregarDoServidor = async (silencioso = false, forcar = false, syncSheets = false) => {
     // Se o usuário está no meio de um salvamento ou editando localmente no exato momento, não sobrescreve
     if (!forcar && (estaSalvandoRef.current || houveEdicaoLocalRef.current)) {
       return;
@@ -319,7 +319,8 @@ export default function DashboardPage() {
     try {
       if (!silencioso) setSyncStatus("carregando");
       // Cache-buster para garantir que navegadores móveis (Safari/Chrome iOS) não sirvam cache HTTP estático
-      const res = await fetch(`/api/finance-data?_t=${Date.now()}`, {
+      const syncParam = syncSheets ? "&sync_sheets=true" : "";
+      const res = await fetch(`/api/finance-data?_t=${Date.now()}${syncParam}`, {
         cache: "no-store",
       });
 
@@ -372,24 +373,15 @@ export default function DashboardPage() {
         console.error("Erro ao ler dados salvos locais v3:", e);
       }
     } else {
-      const oldSaved = localStorage.getItem("financas_victor_leticia_v2");
-      if (oldSaved) {
-        try {
-          const old = JSON.parse(oldSaved);
-          if (old.poupanca) setPoupanca(old.poupanca);
-          if (old.salVictor) setSalVictor(old.salVictor);
-          if (old.salLeticia) setSalLeticia(old.salLeticia);
-          if (old.contracheques) setContracheques(old.contracheques);
-        } catch {}
-      }
       setContasCasa(INITIAL_CONTAS_CASA);
       setComprasCartao(INITIAL_COMPRAS_CARTAO);
+      setContracheques(INITIAL_CONTRACHEQUES);
+      setPoupanca(INITIAL_POUPANCA);
     }
     setCarregado(true);
 
-    // Se o dispositivo não tinha dados locais salvos (ex: celular abrindo pela primeira vez), força a carga imediata da nuvem!
-    const deveForcarCarga = localSavedTimestamp === 0;
-    carregarDoServidor(!deveForcarCarga, deveForcarCarga).finally(() => {
+    // Carrega da nuvem forçando atualização para garantir que o navegador sempre tenha o mais recente do Google Sheets!
+    carregarDoServidor(false, true).finally(() => {
       primeiraCargaConcluidaRef.current = true;
     });
 
@@ -2151,6 +2143,16 @@ export default function DashboardPage() {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
+            <button
+              onClick={() => carregarDoServidor(false, true, true)}
+              title="Buscar e atualizar lançamentos diretamente das abas da Planilha Google (Gerenciador, Salários, Poupança)"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold border transition bg-emerald-600 hover:bg-emerald-500 border-emerald-400 text-white shadow-sm"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${syncStatus === "carregando" ? "animate-spin" : ""}`} />
+              <span className="hidden sm:inline">Puxar da Planilha</span>
+              <span className="sm:hidden">Planilha</span>
+            </button>
+
             <button
               onClick={() => carregarDoServidor(false, true)}
               title={

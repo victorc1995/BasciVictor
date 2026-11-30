@@ -209,3 +209,145 @@ export async function saveDatabaseToGoogleSheets(body: any): Promise<{
     updatedAt: payload.updatedAt,
   };
 }
+
+function parseMoedaBR(str: any): number {
+  if (typeof str === "number") return str;
+  if (!str) return 0;
+  const clean = String(str).replace(/[R$\s\.]/g, "").replace(",", ".");
+  const val = parseFloat(clean);
+  return isNaN(val) ? 0 : val;
+}
+
+function parseDataBRFormat(str: string): string {
+  if (!str) return "";
+  const parts = str.trim().split("/");
+  if (parts.length === 3) {
+    const d = parts[0].padStart(2, "0");
+    const m = parts[1].padStart(2, "0");
+    const y = parts[2].length === 2 ? `20${parts[2]}` : parts[2];
+    return `${y}-${m}-${d}`;
+  }
+  return str;
+}
+
+function mapearCategoriaAuto(cat: string, desc: string): any {
+  const u = (cat + " " + desc).toLowerCase();
+  if (u.includes("aluguel")) return "Aluguel";
+  if (u.includes("água") || u.includes("agua") || u.includes("corsan")) return "Água";
+  if (u.includes("luz") || u.includes("energia") || u.includes("ceee")) return "Luz";
+  if (u.includes("internet") || u.includes("vero")) return "Internet";
+  if (u.includes("carro") || u.includes("creta") || u.includes("veiculo")) return "Carro";
+  if (u.includes("celular") || u.includes("telefone") || u.includes("vivo") || u.includes("claro")) return "Telefone";
+  if (u.includes("fatura master") || u.includes("c6 bank") || u.includes("fatura c6")) return "Fatura Cartão";
+  return "Outros";
+}
+
+function mapearQuemPagaAuto(quem: string): "VIC" | "LE" | "DIV" | "POUP" {
+  const q = (quem || "").toLowerCase().trim();
+  if (q === "vic" || q === "victor" || q === "rp") return "VIC";
+  if (q === "leh" || q === "le" || q === "leticia" || q === "letícia") return "LE";
+  if (q === "poup" || q === "poupança" || q === "poupanca") return "POUP";
+  return "DIV";
+}
+
+export async function syncDatabaseFromSpreadsheetTabs(): Promise<{
+  success: boolean;
+  data: any;
+  updatedAt: string;
+} | null> {
+  if (!isGoogleSheetsConfigured()) return null;
+
+  try {
+    const sheetId = getSheetId();
+    const token = await getAccessToken();
+
+    async function fetchTab(tab: string) {
+      try {
+        const res = await fetch(
+          `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values/${encodeURIComponent(tab)}!A1:Z1000`,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        if (!res.ok) return [];
+        const j = await res.json();
+        return j.values || [];
+      } catch {
+        return [];
+      }
+    }
+
+    const [gerRows] = await Promise.all([
+      fetchTab("Gerenciador"),
+    ]);
+
+    const currentDbRes = await readDatabaseFromGoogleSheets();
+    const currentDb = currentDbRes?.data || {};
+
+    const contasExistentes = Array.isArray(currentDb.contasCasa) ? [...currentDb.contasCasa] : [];
+
+    gerRows.forEach((r: any, idx: number) => {
+      const tipo = (r[0] || "").trim();
+      const cat = (r[1] || "").trim();
+      const dt = parseDataBRFormat((r[2] || "").trim());
+      const desc = (r[3] || "").trim();
+      const val = parseMoedaBR(r[4]);
+      const quem = mapearQuemPagaAuto(r[5]);
+      const venc = parseDataBRFormat((r[7] || "").trim()) || dt;
+      const status = (r[9] || "").toLowerCase() === "concluído" ? "CONFIRMADO" : "PREVISTO";
+
+      if (!desc || val <= 0) return;
+      if (tipo !== "Saída") return;
+      if (desc.toLowerCase().includes("contas dezembro") || desc.toLowerCase().includes("reenquadramento")) return;
+      if (cat.toLowerCase().includes("fatura") || cat.toLowerCase().includes("c6 bank")) return;
+
+      const mesAno = venc ? venc.slice(0, 7) : dt.slice(0, 7);
+      if (!mesAno || mesAno < "2026-11") return;
+
+      const categoriaAuto = mapearCategoriaAuto(cat, desc);
+
+      const idxExistente = contasExistentes.findIndex(
+        (c: any) =>
+          c.mesAno === mesAno &&
+          (c.descricao.toLowerCase() === desc.toLowerCase() ||
+            (c.categoria === categoriaAuto && Math.abs(c.valor - val) < 0.1))
+      );
+
+      if (idxExistente >= 0) {
+        contasExistentes[idxExistente] = {
+          ...contasExistentes[idxExistente],
+          valor: val,
+          vencimento: venc || contasExistentes[idxExistente].vencimento,
+          quemPaga: quem || contasExistentes[idxExistente].quemPaga,
+        };
+      } else {
+        contasExistentes.push({
+          id: `c-ger-${mesAno}-${idx}`,
+          mesAno,
+          descricao: desc,
+          categoria: categoriaAuto,
+          valor: val,
+          vencimento: venc,
+          quemPaga: quem,
+          pago: status === "CONFIRMADO",
+          status,
+          recorrente: true,
+          parcelada: desc.includes("/") || desc.includes("x"),
+        });
+      }
+    });
+
+    const payloadAtualizado = {
+      ...currentDb,
+      contasCasa: contasExistentes,
+    };
+
+    const saveRes = await saveDatabaseToGoogleSheets(payloadAtualizado);
+    return {
+      success: true,
+      data: payloadAtualizado,
+      updatedAt: saveRes.updatedAt,
+    };
+  } catch (err) {
+    console.error("Erro ao sincronizar abas do Google Sheets:", err);
+    return null;
+  }
+}

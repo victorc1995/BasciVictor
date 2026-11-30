@@ -44,14 +44,22 @@ export const INITIAL_CONTRACHEQUES: Record<string, ContrachequeConfirmadoMes> = 
     leticiaSalarioLiquidoFinal: 5501.36, // Líquido Total Oficial (Folha + Vale-Refeição)
   },
   "2026-12": {
-    victorConfirmado: false,
-    victorValorReal: 3316.40,
+    victorConfirmado: true,
+    victorValorReal: 3208.58,
     victorExtras: [
       { id: "ext-dez-mae", descricao: "Empréstimo mãe", valor: 300.00 },
+      { id: "ext-dez-ajuste", descricao: "Diárias / Ajuste Recebimento", valor: 1206.42 },
     ],
-    victorGanhosExtras: 300.00,
-    leticiaConfirmada: false,
-    leticiaValorReal: 4657.44,
+    victorGanhosExtras: 1506.42,
+    victorSalarioLiquidoFinal: 4715.00,
+    leticiaConfirmada: true,
+    leticiaValorReal: 3683.21,
+    leticiaExtras: [
+      { id: "ext-dez-va", descricao: "Vale Alimentação", valor: 426.00 },
+      { id: "ext-dez-ajuste", descricao: "Ajuste Recebimento", valor: 669.63 },
+    ],
+    leticiaGanhosExtras: 1095.63,
+    leticiaSalarioLiquidoFinal: 4778.84,
   },
 };
 
@@ -69,15 +77,19 @@ export const INITIAL_CONTAS_CASA: ContaCasa[] = [
   { id: "c-acordo-nubank-nov", mesAno: "2026-11", descricao: "Acordo Nubank (5/25)", categoria: "Outros", valor: 124.31, vencimento: "2026-11-02", quemPaga: "VIC", pago: true, status: "CONFIRMADO", recorrente: true, parcelada: true, parcelaAtual: 5, totalParcelas: 25 },
 
   // ==========================================
-  // DEZEMBRO / 2026 (Novas Contas Fixas em Vigor)
+  // DEZEMBRO / 2026 (Contas em Vigor Conforme Gerenciador)
   // ==========================================
   { id: "c-dez-aluguel", mesAno: "2026-12", descricao: "Aluguel Residencial", categoria: "Aluguel", valor: 1329.00, vencimento: "2026-12-05", quemPaga: "DIV", pago: false, status: "PREVISTO", recorrente: true },
   { id: "c-dez-iptu", mesAno: "2026-12", descricao: "IPTU (10/10)", categoria: "Outros", valor: 115.35, vencimento: "2026-12-05", quemPaga: "DIV", pago: false, status: "PREVISTO", recorrente: true, parcelada: true, parcelaAtual: 10, totalParcelas: 10 },
-  { id: "c-dez-agua", mesAno: "2026-12", descricao: "Água / Saneamento (Corsan)", categoria: "Água", valor: 120.00, vencimento: "2026-12-20", quemPaga: "DIV", pago: false, status: "PREVISTO", recorrente: true },
+  { id: "c-dez-agua", mesAno: "2026-12", descricao: "Água / Saneamento (Corsan)", categoria: "Água", valor: 90.00, vencimento: "2026-12-20", quemPaga: "DIV", pago: false, status: "PREVISTO", recorrente: true },
+  { id: "c-dez-luz", mesAno: "2026-12", descricao: "Energia Elétrica (Luz)", categoria: "Luz", valor: 301.00, vencimento: "2026-12-20", quemPaga: "DIV", pago: false, status: "PREVISTO", recorrente: true },
+  { id: "c-dez-carro", mesAno: "2026-12", descricao: "Parcela do Carro", categoria: "Carro", valor: 1100.00, vencimento: "2026-12-20", quemPaga: "DIV", pago: false, status: "PREVISTO", recorrente: true },
   { id: "c-dez-internet", mesAno: "2026-12", descricao: "Internet Residencial (Vero)", categoria: "Internet", valor: 135.00, vencimento: "2026-12-15", quemPaga: "DIV", pago: false, status: "PREVISTO", recorrente: true },
-  { id: "c-dez-luz", mesAno: "2026-12", descricao: "Energia Elétrica (Luz)", categoria: "Luz", valor: 350.00, vencimento: "2026-12-20", quemPaga: "DIV", pago: false, status: "PREVISTO", recorrente: true },
   { id: "c-dez-tel", mesAno: "2026-12", descricao: "Telefone Celular Vivo", categoria: "Telefone", valor: 64.00, vencimento: "2026-12-10", quemPaga: "VIC", pago: false, status: "PREVISTO", recorrente: true },
+  { id: "c-dez-seguro-casa", mesAno: "2026-12", descricao: "Seguro Casa", categoria: "Outros", valor: 113.00, vencimento: "2026-12-10", quemPaga: "VIC", pago: false, status: "PREVISTO", recorrente: true },
   { id: "c-acordo-nubank-dez", mesAno: "2026-12", descricao: "Acordo Nubank (6/25)", categoria: "Outros", valor: 124.31, vencimento: "2026-12-02", quemPaga: "VIC", pago: false, status: "PREVISTO", recorrente: true, parcelada: true, parcelaAtual: 6, totalParcelas: 25 },
+  { id: "c-dez-nubank-leticia", mesAno: "2026-12", descricao: "Nubank Letícia", categoria: "Outros", valor: 155.00, vencimento: "2026-12-01", quemPaga: "LE", pago: false, status: "PREVISTO", recorrente: true },
+  { id: "c-dez-viagem-sp", mesAno: "2026-12", descricao: "Passagem SP (6/6 Cris)", categoria: "Outros", valor: 150.00, vencimento: "2026-12-01", quemPaga: "DIV", pago: false, status: "PREVISTO", recorrente: true, parcelada: true, parcelaAtual: 6, totalParcelas: 6 },
 
   // ==========================================
   // JANEIRO / 2027 (Entrada do Carro R$ 1.750 em 12/01/2027)

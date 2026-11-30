@@ -13,6 +13,7 @@ import {
   isGoogleSheetsConfigured,
   readDatabaseFromGoogleSheets,
   saveDatabaseToGoogleSheets,
+  syncDatabaseFromSpreadsheetTabs,
 } from "@/lib/google-sheets-db";
 
 export const dynamic = "force-dynamic";
@@ -60,12 +61,22 @@ function getInitialDatabasePayload() {
   };
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
+    const url = new URL(request.url);
+    const forceSync = url.searchParams.get("sync_sheets") === "true";
+
     // 1. Tenta carregar do Google Sheets (Nuvem em tempo real persistente)
     if (isGoogleSheetsConfigured()) {
       try {
-        const fromSheets = await readDatabaseFromGoogleSheets();
+        let fromSheets = forceSync
+          ? await syncDatabaseFromSpreadsheetTabs()
+          : await readDatabaseFromGoogleSheets();
+
+        if (!fromSheets && forceSync) {
+          fromSheets = await readDatabaseFromGoogleSheets();
+        }
+
         if (fromSheets && fromSheets.data) {
           const cleanData = fromSheets.data?.contasCasa
             ? fromSheets.data
