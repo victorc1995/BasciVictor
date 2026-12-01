@@ -473,11 +473,13 @@ export async function syncHumanReadableTabsToGoogleSheets(dbData: any): Promise<
     ["3. RESERVA & POUPANÇA", "VALOR (R$)", "DETALHES", ""],
     ["Reserva de Emergência Intocável", "='Poupança & Metas'!B6", "Meta de R$ 5.000 atingida", ""],
     ["Saldo Total Poupança", "='Poupança & Metas'!B12", "Saldo acumulado na conta", ""],
-    ["Saldo Livre Poupança (Projetos / Casamento)", "='Poupança & Metas'!B13", "Disponível para novos projetos", ""],
+    ["Saldo Livre Poupança (Projetos / Casamento)", "='Poupança & Metas'!B15", "Disponível para novos projetos", ""],
   ];
 
   // ---------------------------------------------------------------------------
-  // Envia todas as abas em uma chamada batchUpdate consolidada
+  // Envia apenas as abas espelhadas (Cartões e Dashboard Geral) em lote.
+  // As abas Contas Casa, Salários e Poupança & Metas são mantidas pelo usuário
+  // e nunca devem ser sobrescritas pelo espelhamento automático.
   // ---------------------------------------------------------------------------
   const valueData = [
     {
@@ -487,18 +489,6 @@ export async function syncHumanReadableTabsToGoogleSheets(dbData: any): Promise<
     {
       range: "'Cartão C6 Bank'!A1:H" + Math.max(rowsC6.length, 100),
       values: rowsC6,
-    },
-    {
-      range: "'Contas Casa'!A1:H" + Math.max(rowsContas.length, 60),
-      values: rowsContas,
-    },
-    {
-      range: "'Salários'!A1:D" + Math.max(rowsSalarios.length, 25),
-      values: rowsSalarios,
-    },
-    {
-      range: "'Poupança & Metas'!A1:G" + Math.max(rowsPoupanca.length, 60),
-      values: rowsPoupanca,
     },
     {
       range: "'Dashboard Geral'!A1:D" + Math.max(rowsDashboard.length, 30),
