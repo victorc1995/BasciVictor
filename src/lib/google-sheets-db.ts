@@ -221,11 +221,11 @@ export async function saveDatabaseToGoogleSheets(body: any): Promise<{
 }
 
 function parseMoedaBR(str: any): number {
-  if (typeof str === "number") return str;
+  if (typeof str === "number") return Math.abs(str);
   if (!str) return 0;
   const clean = String(str).replace(/[R$\s\.]/g, "").replace(",", ".");
   const val = parseFloat(clean);
-  return isNaN(val) ? 0 : val;
+  return isNaN(val) ? 0 : Math.abs(val);
 }
 
 function parseDataBRFormat(str: string): string {
@@ -248,8 +248,9 @@ function mapearCategoriaAuto(cat: string, desc: string): any {
   if (u.includes("internet") || u.includes("vero")) return "Internet";
   if (u.includes("carro") || u.includes("creta") || u.includes("veiculo")) return "Carro";
   if (u.includes("celular") || u.includes("telefone") || u.includes("vivo") || u.includes("claro")) return "Telefone";
-  if (u.includes("fatura master") || u.includes("c6 bank") || u.includes("fatura c6")) return "Fatura Cartão";
-  return "Outros";
+  if (u.includes("fatura master") || u.includes("c6 bank") || u.includes("fatura c6") || u.includes("picpay")) return "Fatura Cartão";
+  if (u.includes("iptu")) return "Outros";
+  return cat.trim() || "Outros";
 }
 
 function mapearQuemPagaAuto(quem: string): "VIC" | "LE" | "DIV" | "POUP" {
@@ -285,70 +286,108 @@ export async function syncDatabaseFromSpreadsheetTabs(): Promise<{
       }
     }
 
-    let [gerRows, salRows] = await Promise.all([
-      fetchTab("Gerenciador"),
+    let [contasCasaRows, poupRows, salRows] = await Promise.all([
+      fetchTab("Contas Casa"),
+      fetchTab("Poupança & Metas"),
       fetchTab("Salários"),
     ]);
 
+    if (!contasCasaRows || contasCasaRows.length === 0) {
+      contasCasaRows = await fetchTab("Gerenciador");
+    }
     if (!salRows || salRows.length === 0) {
       salRows = await fetchTab("Salários & Renda");
+    }
+    if (!poupRows || poupRows.length === 0) {
+      poupRows = await fetchTab("Poupança");
     }
 
     const currentDbRes = await readDatabaseFromGoogleSheets();
     const currentDb = currentDbRes?.data || {};
 
     const contasExistentes = Array.isArray(currentDb.contasCasa) ? [...currentDb.contasCasa] : [];
+    const contasImportadas: any[] = [];
+    const mesesImportados = new Set<string>();
 
-    gerRows.forEach((r: any, idx: number) => {
-      const tipo = (r[0] || "").trim();
-      const cat = (r[1] || "").trim();
-      const dt = parseDataBRFormat((r[2] || "").trim());
-      const desc = (r[3] || "").trim();
-      const val = parseMoedaBR(r[4]);
+    contasCasaRows.forEach((r: any, idx: number) => {
+      const mesAno = (r[0] || "").trim();
+      if (!/^\d{4}-\d{2}$/.test(mesAno)) return;
+      const cat = (r[1] || "").trim() || "Outros";
+      const desc = (r[2] || "").trim();
+      const val = parseMoedaBR(r[3]);
+      const venc = parseDataBRFormat((r[4] || "").trim()) || `${mesAno}-10`;
       const quem = mapearQuemPagaAuto(r[5]);
-      const venc = parseDataBRFormat((r[7] || "").trim()) || dt;
-      const status = (r[9] || "").toLowerCase() === "concluído" ? "CONFIRMADO" : "PREVISTO";
+      const stRaw = (r[6] || "").toUpperCase();
+      const status = stRaw.includes("CONFIRMADO") || stRaw.includes("PAGO") ? "CONFIRMADO" : "PREVISTO";
 
       if (!desc || val <= 0) return;
-      if (tipo !== "Saída") return;
-      if (desc.toLowerCase().includes("contas dezembro") || desc.toLowerCase().includes("reenquadramento")) return;
-      if (cat.toLowerCase().includes("fatura") || cat.toLowerCase().includes("c6 bank")) return;
 
-      const mesAno = venc ? venc.slice(0, 7) : dt.slice(0, 7);
-      if (!mesAno || mesAno < "2026-11") return;
-
-      const categoriaAuto = mapearCategoriaAuto(cat, desc);
-
-      const idxExistente = contasExistentes.findIndex(
-        (c: any) =>
-          c.mesAno === mesAno &&
-          (c.descricao.toLowerCase() === desc.toLowerCase() ||
-            (c.categoria === categoriaAuto && Math.abs(c.valor - val) < 0.1))
-      );
-
-      if (idxExistente >= 0) {
-        contasExistentes[idxExistente] = {
-          ...contasExistentes[idxExistente],
-          valor: val,
-          vencimento: venc || contasExistentes[idxExistente].vencimento,
-          quemPaga: quem || contasExistentes[idxExistente].quemPaga,
-        };
-      } else {
-        contasExistentes.push({
-          id: `c-ger-${mesAno}-${idx}`,
-          mesAno,
-          descricao: desc,
-          categoria: categoriaAuto,
-          valor: val,
-          vencimento: venc,
-          quemPaga: quem,
-          pago: status === "CONFIRMADO",
-          status,
-          recorrente: true,
-          parcelada: desc.includes("/") || desc.includes("x"),
-        });
-      }
+      mesesImportados.add(mesAno);
+      contasImportadas.push({
+        id: `c-${mesAno}-${idx}`,
+        mesAno,
+        categoria: mapearCategoriaAuto(cat, desc),
+        descricao: desc,
+        valor: val,
+        vencimento: venc,
+        quemPaga: quem,
+        pago: status === "CONFIRMADO",
+        status,
+        recorrente: true,
+        parcelada: desc.includes("/") || desc.includes("x"),
+      });
     });
+
+    let contasFinais = [...contasExistentes];
+    if (contasImportadas.length > 0) {
+      // Mantém contas de outros meses projetados (ex: 2027) que não estavam na aba Contas Casa
+      const contasOutrosMeses = contasExistentes.filter((c: any) => !mesesImportados.has(c.mesAno));
+      contasFinais = [...contasImportadas, ...contasOutrosMeses];
+    }
+
+    // Processa Poupança & Metas
+    const poupImportadas: any[] = [];
+    const comprasCartaoAtualizadas = Array.isArray(currentDb.comprasCartao) ? [...currentDb.comprasCartao] : [];
+
+    if (poupRows && poupRows.length > 0) {
+      poupRows.forEach((r: any, idx: number) => {
+        const dt = parseDataBRFormat((r[0] || "").trim());
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dt)) return;
+        const desc = (r[1] || "").trim();
+        const tpRaw = (r[2] || "").toUpperCase();
+        const tipo = tpRaw.includes("ENTRADA") ? "ENTRADA" : "SAIDA";
+        const val = parseMoedaBR(r[3]);
+        const cat = (r[4] || "").trim() || "Outros";
+        const stRaw = (r[5] || "").toUpperCase();
+        const status = stRaw.includes("CONFIRMADO") ? "CONFIRMADO" : "PREVISTO";
+
+        if (!desc || val <= 0) return;
+
+        // Se for compra de cartão listada na poupança (ex: [Cartão Sicredi] ...), atualiza comprasCartao para quemPaga: "POUP"
+        if (desc.startsWith("[Cartão")) {
+          const descLimpa = desc.replace(/^\[Cartão[^\]]*\]\s*/i, "").replace(/\s*\(\d+\/\d+\)/, "").trim().toLowerCase();
+          comprasCartaoAtualizadas.forEach((c: any) => {
+            const cDesc = (c.descricao || "").toLowerCase();
+            if (cDesc.includes(descLimpa) || descLimpa.includes(cDesc)) {
+              c.quemPaga = "POUP";
+            }
+          });
+          return;
+        }
+
+        poupImportadas.push({
+          id: `p-${dt}-${idx}`,
+          data: dt,
+          descricao: desc,
+          tipo,
+          valor: val,
+          categoria: cat,
+          status,
+        });
+      });
+    }
+
+    const poupFinal = poupImportadas.length > 0 ? poupImportadas : currentDb.poupanca;
 
     const contrachequesAtualizados = { ...(currentDb.contracheques || {}) };
 
@@ -407,7 +446,9 @@ export async function syncDatabaseFromSpreadsheetTabs(): Promise<{
 
     const payloadAtualizado = {
       ...currentDb,
-      contasCasa: contasExistentes,
+      contasCasa: contasFinais,
+      poupanca: poupFinal,
+      comprasCartao: comprasCartaoAtualizadas,
       contracheques: contrachequesAtualizados,
     };
 

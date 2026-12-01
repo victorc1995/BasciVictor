@@ -100,7 +100,7 @@ export async function syncHumanReadableTabsToGoogleSheets(dbData: any): Promise<
   });
 
   if (sicrediNov.length > 0) {
-    const novStartRow = rowsSicredi.length + 5;
+    const novStartRow = rowsSicredi.length + 6;
     const novEndRow = novStartRow + sicrediNov.length - 1;
 
     rowsSicredi.push(["", "", "", "", "", "", "", ""]);
@@ -209,7 +209,7 @@ export async function syncHumanReadableTabsToGoogleSheets(dbData: any): Promise<
   });
 
   if (c6Nov.length > 0) {
-    const c6NovStartRow = rowsC6.length + 5;
+    const c6NovStartRow = rowsC6.length + 6;
     const c6NovEndRow = c6NovStartRow + c6Nov.length - 1;
 
     rowsC6.push(["", "", "", "", "", "", "", ""]);
@@ -249,15 +249,15 @@ export async function syncHumanReadableTabsToGoogleSheets(dbData: any): Promise<
   // 3. ABA: Contas Casa
   // ---------------------------------------------------------------------------
   const contasDez = contasCasa
-    .filter((c) => c.mesAno === "2026-12" && c.categoria !== "Fatura Cartão")
+    .filter((c) => c.mesAno === "2026-12")
     .sort((a, b) => (a.vencimento || "").localeCompare(b.vencimento || ""));
 
   const contasNov = contasCasa
-    .filter((c) => c.mesAno === "2026-11" && c.categoria !== "Fatura Cartão")
+    .filter((c) => c.mesAno === "2026-11")
     .sort((a, b) => (a.vencimento || "").localeCompare(b.vencimento || ""));
 
   const contasDezCount = contasDez.length;
-  const contasDezStartRow = 11;
+  const contasDezStartRow = 12;
   const contasDezEndRow = contasDezCount > 0 ? contasDezStartRow + contasDezCount - 1 : contasDezStartRow;
 
   const rowsContas: (string | number)[][] = [
@@ -316,7 +316,7 @@ export async function syncHumanReadableTabsToGoogleSheets(dbData: any): Promise<
   });
 
   if (contasNov.length > 0) {
-    const contasNovStartRow = rowsContas.length + 5;
+    const contasNovStartRow = rowsContas.length + 6;
     const contasNovEndRow = contasNovStartRow + contasNov.length - 1;
 
     rowsContas.push(["", "", "", "", "", "", "", ""]);

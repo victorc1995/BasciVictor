@@ -65,29 +65,32 @@ export const INITIAL_CONTAS_CASA: ContaCasa[] = [
   // ==========================================
   // NOVEMBRO / 2026
   // ==========================================
-  { id: "c-nov-aluguel", mesAno: "2026-11", descricao: "Aluguel Residencial", categoria: "Aluguel", valor: 1329.00, vencimento: "2026-11-05", quemPaga: "DIV", pago: true, status: "CONFIRMADO", recorrente: true },
-  { id: "c-nov-iptu", mesAno: "2026-11", descricao: "IPTU (9/10)", categoria: "Outros", valor: 115.35, vencimento: "2026-11-05", quemPaga: "DIV", pago: true, status: "CONFIRMADO", recorrente: true, parcelada: true, parcelaAtual: 9, totalParcelas: 10 },
-  { id: "c2", mesAno: "2026-11", descricao: "Internet Residencial (Vero)", categoria: "Internet", valor: 135.69, vencimento: "2026-11-15", quemPaga: "DIV", pago: false, status: "CONFIRMADO", recorrente: true },
-  { id: "c3", mesAno: "2026-11", descricao: "Energia Elétrica (CEEE Luz)", categoria: "Luz", valor: 301.18, vencimento: "2026-11-20", quemPaga: "DIV", pago: false, status: "CONFIRMADO", recorrente: true },
-  { id: "c4", mesAno: "2026-11", descricao: "Água / Saneamento (Corsan)", categoria: "Água", valor: 90.00, vencimento: "2026-11-20", quemPaga: "DIV", pago: false, status: "CONFIRMADO", recorrente: true },
-  { id: "c5", mesAno: "2026-11", descricao: "Parcela Financiamento Carro", categoria: "Carro", valor: 1100.00, vencimento: "2026-11-20", quemPaga: "DIV", pago: false, status: "CONFIRMADO", recorrente: true },
-  { id: "c6", mesAno: "2026-11", descricao: "Telefone Celular Vivo", categoria: "Telefone", valor: 64.00, vencimento: "2026-11-10", quemPaga: "VIC", pago: true, status: "CONFIRMADO", recorrente: true },
-  { id: "c-acordo-nubank-nov", mesAno: "2026-11", descricao: "Acordo Nubank (5/25)", categoria: "Outros", valor: 124.31, vencimento: "2026-11-02", quemPaga: "VIC", pago: true, status: "CONFIRMADO", recorrente: true, parcelada: true, parcelaAtual: 5, totalParcelas: 25 },
+  { id: "c-2026-11-1", mesAno: "2026-11", categoria: "Outros", descricao: "nubank leticia", valor: 155.00, vencimento: "2026-11-01", quemPaga: "LE", pago: true, status: "CONFIRMADO", recorrente: true, parcelada: false },
+  { id: "c-2026-11-2", mesAno: "2026-11", categoria: "Outros", descricao: "Acordo Nubank (5/25)", valor: 124.31, vencimento: "2026-11-02", quemPaga: "VIC", pago: true, status: "CONFIRMADO", recorrente: true, parcelada: true, parcelaAtual: 5, totalParcelas: 25 },
+  { id: "c-2026-11-3", mesAno: "2026-11", categoria: "Aluguel", descricao: "Aluguel Residencial", valor: 1329.00, vencimento: "2026-11-05", quemPaga: "DIV", pago: true, status: "CONFIRMADO", recorrente: true, parcelada: false },
+  { id: "c-2026-11-4", mesAno: "2026-11", categoria: "Outros", descricao: "IPTU (9/10)", valor: 115.35, vencimento: "2026-11-05", quemPaga: "DIV", pago: true, status: "CONFIRMADO", recorrente: true, parcelada: true, parcelaAtual: 9, totalParcelas: 10 },
+  { id: "c-2026-11-5", mesAno: "2026-11", categoria: "Telefone", descricao: "Telefone Celular Vivo", valor: 64.00, vencimento: "2026-11-10", quemPaga: "VIC", pago: true, status: "CONFIRMADO", recorrente: true, parcelada: false },
+  { id: "c-2026-11-6", mesAno: "2026-11", categoria: "Outros", descricao: "Seguro Casa", valor: 113.00, vencimento: "2026-11-10", quemPaga: "VIC", pago: true, status: "CONFIRMADO", recorrente: true, parcelada: false },
+  { id: "c-2026-11-7", mesAno: "2026-11", categoria: "Internet", descricao: "Internet Residencial (Vero)", valor: 135.69, vencimento: "2026-11-15", quemPaga: "DIV", pago: true, status: "CONFIRMADO", recorrente: true, parcelada: false },
+  { id: "c-2026-11-8", mesAno: "2026-11", categoria: "Luz", descricao: "Energia Elétrica (CEEE Luz)", valor: 301.18, vencimento: "2026-11-20", quemPaga: "DIV", pago: true, status: "CONFIRMADO", recorrente: true, parcelada: false },
+  { id: "c-2026-11-9", mesAno: "2026-11", categoria: "Água", descricao: "Água / Saneamento (Corsan)", valor: 90.00, vencimento: "2026-11-20", quemPaga: "DIV", pago: true, status: "CONFIRMADO", recorrente: true, parcelada: false },
 
   // ==========================================
-  // DEZEMBRO / 2026 (Contas em Vigor Conforme Gerenciador)
+  // DEZEMBRO / 2026 (Atualizado Conforme Contas Casa)
   // ==========================================
-  { id: "c-dez-aluguel", mesAno: "2026-12", descricao: "Aluguel Residencial", categoria: "Aluguel", valor: 1329.00, vencimento: "2026-12-05", quemPaga: "DIV", pago: false, status: "PREVISTO", recorrente: true },
-  { id: "c-dez-iptu", mesAno: "2026-12", descricao: "IPTU (10/10)", categoria: "Outros", valor: 115.35, vencimento: "2026-12-05", quemPaga: "DIV", pago: false, status: "PREVISTO", recorrente: true, parcelada: true, parcelaAtual: 10, totalParcelas: 10 },
-  { id: "c-dez-agua", mesAno: "2026-12", descricao: "Água / Saneamento (Corsan)", categoria: "Água", valor: 90.00, vencimento: "2026-12-20", quemPaga: "DIV", pago: false, status: "PREVISTO", recorrente: true },
-  { id: "c-dez-luz", mesAno: "2026-12", descricao: "Energia Elétrica (Luz)", categoria: "Luz", valor: 301.00, vencimento: "2026-12-20", quemPaga: "DIV", pago: false, status: "PREVISTO", recorrente: true },
-  { id: "c-dez-carro", mesAno: "2026-12", descricao: "Parcela do Carro", categoria: "Carro", valor: 1100.00, vencimento: "2026-12-20", quemPaga: "DIV", pago: false, status: "PREVISTO", recorrente: true },
-  { id: "c-dez-internet", mesAno: "2026-12", descricao: "Internet Residencial (Vero)", categoria: "Internet", valor: 135.00, vencimento: "2026-12-15", quemPaga: "DIV", pago: false, status: "PREVISTO", recorrente: true },
-  { id: "c-dez-tel", mesAno: "2026-12", descricao: "Telefone Celular Vivo", categoria: "Telefone", valor: 64.00, vencimento: "2026-12-10", quemPaga: "VIC", pago: false, status: "PREVISTO", recorrente: true },
-  { id: "c-dez-seguro-casa", mesAno: "2026-12", descricao: "Seguro Casa", categoria: "Outros", valor: 113.00, vencimento: "2026-12-10", quemPaga: "VIC", pago: false, status: "PREVISTO", recorrente: true },
-  { id: "c-acordo-nubank-dez", mesAno: "2026-12", descricao: "Acordo Nubank (6/25)", categoria: "Outros", valor: 124.31, vencimento: "2026-12-02", quemPaga: "VIC", pago: false, status: "PREVISTO", recorrente: true, parcelada: true, parcelaAtual: 6, totalParcelas: 25 },
-  { id: "c-dez-nubank-leticia", mesAno: "2026-12", descricao: "Nubank Letícia", categoria: "Outros", valor: 155.00, vencimento: "2026-12-01", quemPaga: "LE", pago: false, status: "PREVISTO", recorrente: true },
-  { id: "c-dez-viagem-sp", mesAno: "2026-12", descricao: "Passagem SP (6/6 Cris)", categoria: "Outros", valor: 150.00, vencimento: "2026-12-01", quemPaga: "DIV", pago: false, status: "PREVISTO", recorrente: true, parcelada: true, parcelaAtual: 6, totalParcelas: 6 },
+  { id: "c-2026-12-1", mesAno: "2026-12", categoria: "Outros", descricao: "Acordo Nubank (6/25)", valor: 124.31, vencimento: "2026-12-01", quemPaga: "VIC", pago: true, status: "CONFIRMADO", recorrente: true, parcelada: true, parcelaAtual: 6, totalParcelas: 25 },
+  { id: "c-2026-12-2", mesAno: "2026-12", categoria: "Outros", descricao: "Nubank Letícia", valor: 155.00, vencimento: "2026-12-01", quemPaga: "LE", pago: false, status: "PREVISTO", recorrente: true, parcelada: false },
+  { id: "c-2026-12-3", mesAno: "2026-12", categoria: "Outros", descricao: "Passagem SP (6/6 Cris)", valor: 150.00, vencimento: "2026-12-01", quemPaga: "DIV", pago: true, status: "CONFIRMADO", recorrente: true, parcelada: true, parcelaAtual: 6, totalParcelas: 6 },
+  { id: "c-2026-12-4", mesAno: "2026-12", categoria: "Picpay", descricao: "fatura picpay dezembro", valor: 105.00, vencimento: "2026-12-01", quemPaga: "VIC", pago: true, status: "CONFIRMADO", recorrente: false, parcelada: false },
+  { id: "c-2026-12-5", mesAno: "2026-12", categoria: "Picpay", descricao: "picpay fatura dezembro", valor: 295.00, vencimento: "2026-12-01", quemPaga: "LE", pago: true, status: "CONFIRMADO", recorrente: false, parcelada: false },
+  { id: "c-2026-12-6", mesAno: "2026-12", categoria: "Outros", descricao: "nubank leticia", valor: 167.00, vencimento: "2026-12-01", quemPaga: "LE", pago: false, status: "PREVISTO", recorrente: false, parcelada: false },
+  { id: "c-2026-12-7", mesAno: "2026-12", categoria: "Aluguel", descricao: "Aluguel Residencial", valor: 1329.00, vencimento: "2026-12-05", quemPaga: "DIV", pago: true, status: "CONFIRMADO", recorrente: true, parcelada: false },
+  { id: "c-2026-12-8", mesAno: "2026-12", categoria: "Outros", descricao: "IPTU (10/10)", valor: 115.35, vencimento: "2026-12-05", quemPaga: "DIV", pago: true, status: "CONFIRMADO", recorrente: true, parcelada: true, parcelaAtual: 10, totalParcelas: 10 },
+  { id: "c-2026-12-9", mesAno: "2026-12", categoria: "Telefone", descricao: "Telefone Celular Vivo", valor: 78.90, vencimento: "2026-12-10", quemPaga: "VIC", pago: false, status: "PREVISTO", recorrente: true, parcelada: false },
+  { id: "c-2026-12-10", mesAno: "2026-12", categoria: "Internet", descricao: "Internet Residencial (Vero)", valor: 135.00, vencimento: "2026-12-15", quemPaga: "DIV", pago: false, status: "PREVISTO", recorrente: true, parcelada: false },
+  { id: "c-2026-12-11", mesAno: "2026-12", categoria: "Água", descricao: "Água / Saneamento (Corsan)", valor: 125.00, vencimento: "2026-12-20", quemPaga: "DIV", pago: true, status: "CONFIRMADO", recorrente: true, parcelada: false },
+  { id: "c-2026-12-12", mesAno: "2026-12", categoria: "Luz", descricao: "Energia Elétrica (Luz)", valor: 319.00, vencimento: "2026-12-20", quemPaga: "DIV", pago: true, status: "CONFIRMADO", recorrente: true, parcelada: false },
+
 
   // ==========================================
   // JANEIRO / 2027 (Entrada do Carro R$ 1.750 em 12/01/2027)
@@ -153,7 +156,8 @@ export const INITIAL_POUPANCA: MovimentacaoPoupanca[] = [
   // Previsões Futuras (A Realizar)
   { id: "p-prev-1", data: "2026-11-30", descricao: "Compensação Acordo Banrisul (Difa Nov)", tipo: "SAIDA", valor: 1562.01, categoria: "Compensação Banrisul (Difa)", status: "PREVISTO" },
   { id: "p-prev-2", data: "2026-12-01", descricao: "Previsão Diárias Op. Verão (Dez)", tipo: "ENTRADA", valor: 6262.00, categoria: "Diárias Op. Verão", status: "PREVISTO" },
-  { id: "p-prev-creta-parc", data: "2026-12-17", descricao: "Parcela Creta", tipo: "SAIDA", valor: 1730.00, categoria: "Metas / Projetos", status: "PREVISTO" },
+  { id: "p-conf-enquadramento", data: "2026-11-30", descricao: "Enquadramento", tipo: "SAIDA", valor: 286.00, categoria: "Metas / Projetos", status: "CONFIRMADO" },
+  { id: "p-prev-creta-parc", data: "2026-12-17", descricao: "Parcela Creta", tipo: "SAIDA", valor: 1730.00, categoria: "Metas / Projetos", status: "CONFIRMADO" },
   { id: "p-prev-creta-ipva", data: "2026-12-20", descricao: "IPVA Creta", tipo: "SAIDA", valor: 2500.00, categoria: "Metas / Projetos", status: "PREVISTO" },
   { id: "p-prev-3", data: "2026-12-30", descricao: "Compensação Acordo Banrisul (Difa Dez)", tipo: "SAIDA", valor: 1562.01, categoria: "Compensação Banrisul (Difa)", status: "PREVISTO" },
   { id: "p-prev-pai", data: "2026-12-30", descricao: "Acordo / Devolução Pai", tipo: "SAIDA", valor: 6309.00, categoria: "Outros", status: "PREVISTO" },
