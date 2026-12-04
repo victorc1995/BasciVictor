@@ -204,10 +204,10 @@ export async function saveDatabaseToGoogleSheets(body: any): Promise<{
     throw new Error(`Erro ao gravar dados na planilha Google: ${writeRes.status} - ${errText}`);
   }
 
-  // Espelha automaticamente os dados nas abas visíveis do Google Sheets
+  // Espelha automaticamente os dados nas abas visíveis do Google Sheets (aguarda conclusão no serverless)
   try {
     const { syncHumanReadableTabsToGoogleSheets } = await import("./google-sheets-mirror");
-    syncHumanReadableTabsToGoogleSheets(body).catch((err) =>
+    await syncHumanReadableTabsToGoogleSheets(body).catch((err) =>
       console.warn("Aviso ao espelhar abas legíveis:", err)
     );
   } catch (err) {

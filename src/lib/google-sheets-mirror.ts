@@ -379,26 +379,47 @@ export async function syncHumanReadableTabsToGoogleSheets(dbData: any): Promise<
   // 5. ABA: Poupança & Metas
   // ---------------------------------------------------------------------------
   // Inclui movimentações diretas da poupança + compras de cartão marcadas como POUP
+  const faturasPagas = data.faturasPagas || {};
+  const agora = new Date();
+  const mesAtualReal = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, "0")}`;
+
   const comprasPoupancaAuto = comprasCartao
     .filter((c) => c.quemPaga === "POUP")
-    .map((c) => ({
-      id: `poup-cartao-${c.id}`,
-      data: c.mesFatura ? `${c.mesFatura}-05` : "2026-12-05",
-      descricao: `[Cartão ${c.banco}] ${c.descricao}${c.parcelaInfo ? ` (${c.parcelaInfo})` : ""}`,
-      tipo: "SAIDA",
-      valor: toNum(c.valor),
-      categoria: "Cartão / Casamento",
-      status: "CONFIRMADO",
-      origem: `Fatura ${c.banco} ${c.mesFatura || "2026-12"}`,
-    }));
+    .map((c) => {
+      let dataIso = c.mesFatura ? `${c.mesFatura}-05` : "2026-12-05";
+      if (c.dataCompra) {
+        const matchCompleto = String(c.dataCompra).match(/^(\d{1,2})[\/\.\-](\d{1,2})[\/\.\-](\d{2,4})$/);
+        if (matchCompleto) {
+          const ano = matchCompleto[3].length === 2 ? `20${matchCompleto[3]}` : matchCompleto[3];
+          dataIso = `${ano}-${matchCompleto[2].padStart(2, "0")}-${matchCompleto[1].padStart(2, "0")}`;
+        } else {
+          const matchDia = String(c.dataCompra).match(/^(\d{1,2})/);
+          if (matchDia && c.mesFatura) {
+            dataIso = `${c.mesFatura}-${matchDia[1].padStart(2, "0")}`;
+          }
+        }
+      }
+      const faturaChave = `${c.mesFatura}-${c.banco === "Sicredi" ? "sicredi" : "c6"}-vic`;
+      const faturaPaga = Boolean(faturasPagas[faturaChave] || (c.mesFatura && c.mesFatura < mesAtualReal));
+      return {
+        id: `poup-cartao-${c.id}`,
+        data: dataIso,
+        descricao: `[Cartão ${c.banco}] ${c.descricao}${c.parcelaInfo ? ` (${c.parcelaInfo})` : ""}`,
+        tipo: "SAIDA",
+        valor: toNum(c.valor),
+        categoria: "Cartão / Casamento",
+        status: faturaPaga ? "CONFIRMADO" : "PREVISTO",
+        origem: `Fatura ${c.banco} ${c.mesFatura || "2026-12"}`,
+      };
+    });
 
   const movsPoupancaGeral = [
     ...poupanca.map((p) => ({ ...p, origem: "Lançamento Poupança" })),
     ...comprasPoupancaAuto,
   ].sort((a, b) => (b.data || "").localeCompare(a.data || ""));
 
-  const poupStartRow = 16;
-  const poupEndRow = movsPoupancaGeral.length > 0 ? poupStartRow + movsPoupancaGeral.length - 1 : poupStartRow;
+  const poupStartRow = 18;
+  const poupEndRow = Math.max(poupStartRow + movsPoupancaGeral.length - 1, 100);
 
   const rowsPoupanca: (string | number)[][] = [
     ["POUPANÇA, RESERVA DE EMERGÊNCIA & METAS", "", "", "", "", "", ""],
@@ -412,31 +433,49 @@ export async function syncHumanReadableTabsToGoogleSheets(dbData: any): Promise<
     ["SALDO TOTAL & SALDO LIVRE (PROJETOS / CASAMENTO)", "VALOR (R$)", "DETALHES", "", "", "", ""],
     [
       "Total Entradas Acumuladas",
-      movsPoupancaGeral.length > 0 ? `=SOMASE(C${poupStartRow}:C${poupEndRow}; "ENTRADA"; D${poupStartRow}:D${poupEndRow})` : 0,
+      `=SOMASES(D${poupStartRow}:D${poupEndRow}; C${poupStartRow}:C${poupEndRow}; "ENTRADA"; F${poupStartRow}:F${poupEndRow}; "CONFIRMADO")`,
       "Soma de todas as entradas na conta poupança",
+      "", "", "", "",
     ],
     [
       "Total Saídas Acumuladas (inclui parcelas POUP)",
-      movsPoupancaGeral.length > 0 ? `=SOMASE(C${poupStartRow}:C${poupEndRow}; "SAIDA"; D${poupStartRow}:D${poupEndRow})` : 0,
+      `=SOMASES(D${poupStartRow}:D${poupEndRow}; C${poupStartRow}:C${poupEndRow}; "SAIDA"; F${poupStartRow}:F${poupEndRow}; "CONFIRMADO")`,
       "Soma de saídas e compras de cartão com Poupança",
+      "", "", "", "",
     ],
-    ["Saldo Atual em Conta Poupança", "=B10-B11", "Saldo real na conta poupança"],
-    ["Saldo Disponível Livre (descontando Reserva)", "=B12-B6", "Disponível para projetos / casamento / metas"],
+    ["Saldo Atual em Conta Poupança", "=B10+B11", "Saldo real na conta poupança", "", "", "", ""],
+    [
+      "Total Entradas Previstas",
+      `=SOMASES(D${poupStartRow}:D${poupEndRow}; C${poupStartRow}:C${poupEndRow}; "ENTRADA"; F${poupStartRow}:F${poupEndRow}; "PREVISTO")`,
+      "", "", "", "", "",
+    ],
+    [
+      "Total Saídas Previstas",
+      `=SOMASES(D${poupStartRow}:D${poupEndRow}; C${poupStartRow}:C${poupEndRow}; "SAIDA"; F${poupStartRow}:F${poupEndRow}; "PREVISTO")`,
+      "", "", "", "", "",
+    ],
+    ["Saldo Disponível Livre (descontando Reserva)", "=B12-B6", "Disponível para projetos / casamento / metas", "", "", "", ""],
     ["", "", "", "", "", "", ""],
     ["Data", "Descrição", "Tipo", "Valor (R$)", "Categoria", "Status", "Origem"],
   ];
 
   movsPoupancaGeral.forEach((p) => {
+    const valAbs = Math.abs(toNum(p.valor));
+    const valSigned = (p.tipo || "SAIDA") === "ENTRADA" ? valAbs : -valAbs;
     rowsPoupanca.push([
       p.data ? p.data.split("-").reverse().join("/") : "",
       p.descricao || "",
       p.tipo || "SAIDA",
-      toNum(p.valor),
+      valSigned,
       p.categoria || "Outros",
       p.status || "CONFIRMADO",
       p.origem || "Manual",
     ]);
   });
+
+  while (rowsPoupanca.length < 100) {
+    rowsPoupanca.push(["", "", "", "", "", "", ""]);
+  }
 
   // ---------------------------------------------------------------------------
   // 6. ABA: Dashboard Geral
@@ -477,12 +516,15 @@ export async function syncHumanReadableTabsToGoogleSheets(dbData: any): Promise<
   ];
 
   // ---------------------------------------------------------------------------
-  // Atualiza apenas a aba Dashboard Geral (fórmulas).
-  // As abas Contas Casa, Salários, Poupança & Metas, Cartão Sicredi e
-  // Cartão C6 Bank são mantidas pelo usuário na planilha e nunca devem ser
-  // sobrescritas pelo espelhamento automático.
+  // Atualiza Poupança & Metas e Dashboard Geral ao salvar no site.
+  // As abas Contas Casa, Salários, Cartão Sicredi e Cartão C6 Bank são mantidas
+  // sem sobrescrita automática para preservar lançamentos e fórmulas manuais.
   // ---------------------------------------------------------------------------
   const valueData = [
+    {
+      range: "'Poupança & Metas'!A1:G" + rowsPoupanca.length,
+      values: rowsPoupanca,
+    },
     {
       range: "'Dashboard Geral'!A1:D" + Math.max(rowsDashboard.length, 30),
       values: rowsDashboard,
