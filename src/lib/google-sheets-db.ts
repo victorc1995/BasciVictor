@@ -248,9 +248,89 @@ function mapearCategoriaAuto(cat: string, desc: string): any {
   if (u.includes("internet") || u.includes("vero")) return "Internet";
   if (u.includes("carro") || u.includes("creta") || u.includes("veiculo")) return "Carro";
   if (u.includes("celular") || u.includes("telefone") || u.includes("vivo") || u.includes("claro")) return "Telefone";
-  if (u.includes("fatura master") || u.includes("c6 bank") || u.includes("fatura c6") || u.includes("picpay")) return "Fatura Cartão";
+  if (u.includes("picpay")) return "Picpay";
+  if (u.includes("fatura master") || u.includes("c6 bank") || u.includes("fatura c6")) return "Fatura Cartão";
   if (u.includes("iptu")) return "Outros";
   return cat.trim() || "Outros";
+}
+
+function parseValorCartaoBR(str: any): number {
+  if (typeof str === "number") return str;
+  if (!str) return 0;
+  const s = String(str).trim();
+  const isNeg = s.startsWith("-") || s.includes("-R$");
+  const clean = s.replace(/[-R$\s\.]/g, "").replace(",", ".");
+  const val = parseFloat(clean);
+  if (isNaN(val)) return 0;
+  return isNeg ? -Math.abs(val) : Math.abs(val);
+}
+
+function normalizarDataCartao(str: string): string {
+  const s = (str || "").trim();
+  const parts = s.split("/");
+  if (parts.length === 3) {
+    return `${parts[0].padStart(2, "0")}/${parts[1].padStart(2, "0")}/${parts[2]}`;
+  }
+  if (parts.length === 2) {
+    return `${parts[0].padStart(2, "0")}/${parts[1].padStart(2, "0")}`;
+  }
+  return s;
+}
+
+function normalizarTitularCartao(titular: string, banco: "C6 Bank" | "Sicredi"): string {
+  const raw = (titular || "").replace(/\s+/g, " ").trim();
+  if (banco === "C6 Bank") {
+    const up = raw.toUpperCase();
+    if (up.includes("LETICIA") || up.includes("LETÍCIA")) return "Letícia Roque";
+    if (up.includes("VICTOR")) return "Victor Roque";
+  }
+  return raw || (banco === "C6 Bank" ? "Victor Roque" : "Sicredi Master");
+}
+
+function extrairComprasDaAbaCartao(
+  rows: any[][],
+  banco: "C6 Bank" | "Sicredi"
+): { compras: any[]; mesesImportados: Set<string> } {
+  const compras: any[] = [];
+  const mesesImportados = new Set<string>();
+  const prefix = banco === "C6 Bank" ? "c6" : "sic";
+
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i] || [];
+    const col0 = String(r[0] || "").trim();
+    if (col0.toUpperCase().startsWith("FATURA ANTERIOR")) {
+      break;
+    }
+    if (!/^\d{4}-\d{2}$/.test(col0)) continue;
+
+    const dataCompra = normalizarDataCartao(String(r[1] || ""));
+    const titularCartao = normalizarTitularCartao(String(r[2] || ""), banco);
+    const descricao = String(r[3] || "").replace(/\s+/g, " ").trim();
+    const parcRaw = String(r[4] || "").trim();
+    const parcelaInfo = /^\d+\s*\/\s*\d+$/.test(parcRaw) ? parcRaw.replace(/\s+/g, "") : undefined;
+    const valor = parseValorCartaoBR(r[5]);
+    const quemPaga = mapearQuemPagaAuto(String(r[6] || ""));
+
+    if (!descricao || valor === 0) continue;
+
+    mesesImportados.add(col0);
+    const item: any = {
+      id: `${prefix}-${col0}-${compras.length + 1}`,
+      mesFatura: col0,
+      banco,
+      titularCartao,
+      dataCompra,
+      descricao,
+      valor,
+      quemPaga,
+    };
+    if (parcelaInfo) {
+      item.parcelaInfo = parcelaInfo;
+    }
+    compras.push(item);
+  }
+
+  return { compras, mesesImportados };
 }
 
 function mapearQuemPagaAuto(quem: string): "VIC" | "LE" | "DIV" | "POUP" {
@@ -286,10 +366,12 @@ export async function syncDatabaseFromSpreadsheetTabs(): Promise<{
       }
     }
 
-    let [contasCasaRows, poupRows, salRows] = await Promise.all([
+    let [contasCasaRows, poupRows, salRows, c6Rows, sicrediRows] = await Promise.all([
       fetchTab("Contas Casa"),
       fetchTab("Poupança & Metas"),
       fetchTab("Salários"),
+      fetchTab("Cartão C6 Bank"),
+      fetchTab("Cartão Sicredi"),
     ]);
 
     if (!contasCasaRows || contasCasaRows.length === 0) {
@@ -347,7 +429,28 @@ export async function syncDatabaseFromSpreadsheetTabs(): Promise<{
 
     // Processa Poupança & Metas
     const poupImportadas: any[] = [];
-    const comprasCartaoAtualizadas = Array.isArray(currentDb.comprasCartao) ? [...currentDb.comprasCartao] : [];
+    let comprasCartaoAtualizadas = Array.isArray(currentDb.comprasCartao) ? [...currentDb.comprasCartao] : [];
+
+    // Importa Cartão C6 Bank e Cartão Sicredi diretamente das abas da planilha
+    const c6Parsed = c6Rows && c6Rows.length > 0 ? extrairComprasDaAbaCartao(c6Rows, "C6 Bank") : null;
+    if (c6Parsed && c6Parsed.compras.length > 0) {
+      comprasCartaoAtualizadas = [
+        ...comprasCartaoAtualizadas.filter(
+          (c: any) => !(c.banco === "C6 Bank" && c6Parsed.mesesImportados.has(c.mesFatura))
+        ),
+        ...c6Parsed.compras,
+      ];
+    }
+
+    const sicrediParsed = sicrediRows && sicrediRows.length > 0 ? extrairComprasDaAbaCartao(sicrediRows, "Sicredi") : null;
+    if (sicrediParsed && sicrediParsed.compras.length > 0) {
+      comprasCartaoAtualizadas = [
+        ...comprasCartaoAtualizadas.filter(
+          (c: any) => !(c.banco === "Sicredi" && sicrediParsed.mesesImportados.has(c.mesFatura))
+        ),
+        ...sicrediParsed.compras,
+      ];
+    }
 
     if (poupRows && poupRows.length > 0) {
       poupRows.forEach((r: any, idx: number) => {
@@ -363,10 +466,14 @@ export async function syncDatabaseFromSpreadsheetTabs(): Promise<{
 
         if (!desc || val <= 0) return;
 
-        // Se for compra de cartão listada na poupança (ex: [Cartão Sicredi] ...), atualiza comprasCartao para quemPaga: "POUP"
+        // Ignora lançamentos espelhados automaticamente de cartões para não duplicar na poupança
         if (desc.startsWith("[Cartão")) {
           const descLimpa = desc.replace(/^\[Cartão[^\]]*\]\s*/i, "").replace(/\s*\(\d+\/\d+\)/, "").trim().toLowerCase();
           comprasCartaoAtualizadas.forEach((c: any) => {
+            const importadoDaAba =
+              (c.banco === "C6 Bank" && c6Parsed?.mesesImportados.has(c.mesFatura)) ||
+              (c.banco === "Sicredi" && sicrediParsed?.mesesImportados.has(c.mesFatura));
+            if (importadoDaAba) return;
             const cDesc = (c.descricao || "").toLowerCase();
             if (cDesc.includes(descLimpa) || descLimpa.includes(cDesc)) {
               c.quemPaga = "POUP";

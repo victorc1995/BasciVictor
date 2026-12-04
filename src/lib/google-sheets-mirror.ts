@@ -477,19 +477,12 @@ export async function syncHumanReadableTabsToGoogleSheets(dbData: any): Promise<
   ];
 
   // ---------------------------------------------------------------------------
-  // Envia apenas as abas espelhadas (Cartões e Dashboard Geral) em lote.
-  // As abas Contas Casa, Salários e Poupança & Metas são mantidas pelo usuário
-  // e nunca devem ser sobrescritas pelo espelhamento automático.
+  // Atualiza apenas a aba Dashboard Geral (fórmulas).
+  // As abas Contas Casa, Salários, Poupança & Metas, Cartão Sicredi e
+  // Cartão C6 Bank são mantidas pelo usuário na planilha e nunca devem ser
+  // sobrescritas pelo espelhamento automático.
   // ---------------------------------------------------------------------------
   const valueData = [
-    {
-      range: "'Cartão Sicredi'!A1:H" + Math.max(rowsSicredi.length, 150),
-      values: rowsSicredi,
-    },
-    {
-      range: "'Cartão C6 Bank'!A1:H" + Math.max(rowsC6.length, 100),
-      values: rowsC6,
-    },
     {
       range: "'Dashboard Geral'!A1:D" + Math.max(rowsDashboard.length, 30),
       values: rowsDashboard,

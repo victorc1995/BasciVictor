@@ -334,7 +334,8 @@ export function parseParcela(info?: string): { atual: number; total: number } | 
 
 export function saoMesmoParcelamento(a: CompraCartao, b: CompraCartao): boolean {
   if (a.banco !== b.banco) return false;
-  if (a.descricao.toLowerCase().trim() !== b.descricao.toLowerCase().trim()) return false;
+  const norm = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
+  if (norm(a.descricao) !== norm(b.descricao)) return false;
   const pA = parseParcela(a.parcelaInfo);
   const pB = parseParcela(b.parcelaInfo);
   if (!pA || !pB || pA.total !== pB.total) return false;

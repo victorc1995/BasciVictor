@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-01T00:07:30.885Z",
+  "updatedAt": "2026-12-02T16:53:09.000Z",
   "data": {
     "contasCasa": [
       {
@@ -1786,11 +1786,31 @@
         "dataCompra": "12/09/2026",
         "descricao": "2ASICS - LOJA NOVO HAM",
         "parcelaInfo": "3/5",
-        "valor": 102.77,
+        "valor": 102.75,
         "quemPaga": "LE"
       },
       {
         "id": "c6-dez-5",
+        "mesFatura": "2026-12",
+        "banco": "C6 Bank",
+        "titularCartao": "Letícia Roque",
+        "dataCompra": "11/11/2026",
+        "descricao": "HDI SEGUROS SA",
+        "valor": 80.76,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "c6-dez-6",
+        "mesFatura": "2026-12",
+        "banco": "C6 Bank",
+        "titularCartao": "Letícia Roque",
+        "dataCompra": "24/11/2026",
+        "descricao": "SHOPEE *GAMAATACADOEVA",
+        "valor": 17.9,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "c6-dez-7",
         "mesFatura": "2026-12",
         "banco": "C6 Bank",
         "titularCartao": "Victor Roque",
@@ -1801,7 +1821,7 @@
         "quemPaga": "DIV"
       },
       {
-        "id": "c6-dez-6",
+        "id": "c6-dez-8",
         "mesFatura": "2026-12",
         "banco": "C6 Bank",
         "titularCartao": "Victor Roque",
@@ -1812,7 +1832,7 @@
         "quemPaga": "DIV"
       },
       {
-        "id": "c6-dez-7",
+        "id": "c6-dez-9",
         "mesFatura": "2026-12",
         "banco": "C6 Bank",
         "titularCartao": "Victor Roque",
@@ -1823,7 +1843,7 @@
         "quemPaga": "VIC"
       },
       {
-        "id": "c6-dez-8",
+        "id": "c6-dez-10",
         "mesFatura": "2026-12",
         "banco": "C6 Bank",
         "titularCartao": "Victor Roque",
@@ -1834,7 +1854,7 @@
         "quemPaga": "VIC"
       },
       {
-        "id": "c6-dez-9",
+        "id": "c6-dez-11",
         "mesFatura": "2026-12",
         "banco": "C6 Bank",
         "titularCartao": "Victor Roque",
@@ -1845,7 +1865,7 @@
         "quemPaga": "DIV"
       },
       {
-        "id": "c6-dez-10",
+        "id": "c6-dez-12",
         "mesFatura": "2026-12",
         "banco": "C6 Bank",
         "titularCartao": "Victor Roque",
@@ -1856,7 +1876,7 @@
         "quemPaga": "DIV"
       },
       {
-        "id": "c6-dez-11",
+        "id": "c6-dez-13",
         "mesFatura": "2026-12",
         "banco": "C6 Bank",
         "titularCartao": "Victor Roque",
@@ -1867,7 +1887,7 @@
         "quemPaga": "DIV"
       },
       {
-        "id": "c6-dez-12",
+        "id": "c6-dez-14",
         "mesFatura": "2026-12",
         "banco": "C6 Bank",
         "titularCartao": "Victor Roque",
@@ -1878,7 +1898,7 @@
         "quemPaga": "DIV"
       },
       {
-        "id": "c6-dez-13",
+        "id": "c6-dez-15",
         "mesFatura": "2026-12",
         "banco": "C6 Bank",
         "titularCartao": "Victor Roque",
@@ -1889,29 +1909,29 @@
         "quemPaga": "DIV"
       },
       {
-        "id": "c6-dez-14",
+        "id": "c6-dez-16",
         "mesFatura": "2026-12",
         "banco": "C6 Bank",
         "titularCartao": "Victor Roque",
         "dataCompra": "12/09/2026",
         "descricao": "ME.LINDA-N.HAMB.RINCAO",
         "parcelaInfo": "3/4",
-        "valor": 53.14,
+        "valor": 53.12,
         "quemPaga": "DIV"
       },
       {
-        "id": "c6-dez-15",
+        "id": "c6-dez-17",
         "mesFatura": "2026-12",
         "banco": "C6 Bank",
         "titularCartao": "Victor Roque",
         "dataCompra": "12/09/2026",
         "descricao": "ADIDAS NOVO HAMBURGO",
         "parcelaInfo": "3/5",
-        "valor": 84.02,
+        "valor": 83.99,
         "quemPaga": "VIC"
       },
       {
-        "id": "c6-dez-16",
+        "id": "c6-dez-18",
         "mesFatura": "2026-12",
         "banco": "C6 Bank",
         "titularCartao": "Victor Roque",
@@ -1922,7 +1942,7 @@
         "quemPaga": "DIV"
       },
       {
-        "id": "c6-dez-17",
+        "id": "c6-dez-19",
         "mesFatura": "2026-12",
         "banco": "C6 Bank",
         "titularCartao": "Victor Roque",
@@ -1933,44 +1953,168 @@
         "quemPaga": "VIC"
       },
       {
-        "id": "c6-dez-18",
-        "mesFatura": "2026-12",
-        "banco": "C6 Bank",
-        "titularCartao": "Victor Roque",
-        "dataCompra": "05/10/2026",
-        "descricao": "APPLE.COM/BILL",
-        "valor": 64.9,
-        "quemPaga": "DIV"
-      },
-      {
-        "id": "c6-dez-19",
-        "mesFatura": "2026-12",
-        "banco": "C6 Bank",
-        "titularCartao": "Victor Roque",
-        "dataCompra": "11/10/2026",
-        "descricao": "UBER *ONE MEMBERSHIP U",
-        "valor": 12.9,
-        "quemPaga": "DIV"
-      },
-      {
         "id": "c6-dez-20",
         "mesFatura": "2026-12",
         "banco": "C6 Bank",
         "titularCartao": "Victor Roque",
-        "dataCompra": "22/10/2026",
-        "descricao": "GOOGLE YOUTUBEPREMIUM",
-        "valor": 16.9,
-        "quemPaga": "VIC"
+        "dataCompra": "05/11/2026",
+        "descricao": "APPLE.COM/BILL",
+        "valor": 64.9,
+        "quemPaga": "DIV"
       },
       {
         "id": "c6-dez-21",
         "mesFatura": "2026-12",
         "banco": "C6 Bank",
         "titularCartao": "Victor Roque",
-        "dataCompra": "27/10/2026",
-        "descricao": "AMAZON PRIME CANAIS",
-        "valor": 34.9,
+        "dataCompra": "05/11/2026",
+        "descricao": "IFD*IFOOD CLUB",
+        "valor": 8.95,
+        "quemPaga": "VIC"
+      },
+      {
+        "id": "c6-dez-22",
+        "mesFatura": "2026-12",
+        "banco": "C6 Bank",
+        "titularCartao": "Victor Roque",
+        "dataCompra": "07/11/2026",
+        "descricao": "63261442PAULO",
+        "parcelaInfo": "1/4",
+        "valor": 265,
         "quemPaga": "DIV"
+      },
+      {
+        "id": "c6-dez-23",
+        "mesFatura": "2026-12",
+        "banco": "C6 Bank",
+        "titularCartao": "Victor Roque",
+        "dataCompra": "13/11/2026",
+        "descricao": "GIONANE NUNES",
+        "valor": 55.6,
+        "quemPaga": "VIC"
+      },
+      {
+        "id": "c6-dez-24",
+        "mesFatura": "2026-12",
+        "banco": "C6 Bank",
+        "titularCartao": "Victor Roque",
+        "dataCompra": "14/11/2026",
+        "descricao": "COUTINHO BARBEARIA",
+        "valor": 41,
+        "quemPaga": "VIC"
+      },
+      {
+        "id": "c6-dez-25",
+        "mesFatura": "2026-12",
+        "banco": "C6 Bank",
+        "titularCartao": "Victor Roque",
+        "dataCompra": "16/11/2026",
+        "descricao": "MERCADO*MERCADOLIVRE",
+        "parcelaInfo": "1/6",
+        "valor": 63.01,
+        "quemPaga": "VIC"
+      },
+      {
+        "id": "c6-dez-26",
+        "mesFatura": "2026-12",
+        "banco": "C6 Bank",
+        "titularCartao": "Victor Roque",
+        "dataCompra": "16/11/2026",
+        "descricao": "PAGSEG",
+        "parcelaInfo": "1/10",
+        "valor": 288,
+        "quemPaga": "POUP"
+      },
+      {
+        "id": "c6-dez-27",
+        "mesFatura": "2026-12",
+        "banco": "C6 Bank",
+        "titularCartao": "Victor Roque",
+        "dataCompra": "17/11/2026",
+        "descricao": "MAPFRE*PCL1DE1",
+        "valor": 269.41,
+        "quemPaga": "POUP"
+      },
+      {
+        "id": "c6-dez-28",
+        "mesFatura": "2026-12",
+        "banco": "C6 Bank",
+        "titularCartao": "Victor Roque",
+        "dataCompra": "19/11/2026",
+        "descricao": "GAMBATTO H1 VEICULOS",
+        "parcelaInfo": "1/6",
+        "valor": 247.38,
+        "quemPaga": "POUP"
+      },
+      {
+        "id": "c6-dez-29",
+        "mesFatura": "2026-12",
+        "banco": "C6 Bank",
+        "titularCartao": "Victor Roque",
+        "dataCompra": "22/11/2026",
+        "descricao": "POSTO SANDER",
+        "valor": 268.01,
+        "quemPaga": "POUP"
+      },
+      {
+        "id": "c6-dez-30",
+        "mesFatura": "2026-12",
+        "banco": "C6 Bank",
+        "titularCartao": "Victor Roque",
+        "dataCompra": "22/11/2026",
+        "descricao": "GOOGLE YOUTUBEPREMIUM",
+        "valor": 16.9,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "c6-dez-31",
+        "mesFatura": "2026-12",
+        "banco": "C6 Bank",
+        "titularCartao": "Victor Roque",
+        "dataCompra": "22/11/2026",
+        "descricao": "DECATHLON",
+        "valor": 59.96,
+        "quemPaga": "VIC"
+      },
+      {
+        "id": "c6-dez-32",
+        "mesFatura": "2026-12",
+        "banco": "C6 Bank",
+        "titularCartao": "Victor Roque",
+        "dataCompra": "22/11/2026",
+        "descricao": "ESTACIONAMENTO IGUATEM",
+        "valor": 27,
+        "quemPaga": "DIV"
+      },
+      {
+        "id": "c6-dez-33",
+        "mesFatura": "2026-12",
+        "banco": "C6 Bank",
+        "titularCartao": "Victor Roque",
+        "dataCompra": "24/11/2026",
+        "descricao": "BUFFON 70",
+        "valor": 153.21,
+        "quemPaga": "POUP"
+      },
+      {
+        "id": "c6-dez-34",
+        "mesFatura": "2026-12",
+        "banco": "C6 Bank",
+        "titularCartao": "Victor Roque",
+        "dataCompra": "24/11/2026",
+        "descricao": "BUFFON 70",
+        "valor": 101.42,
+        "quemPaga": "POUP"
+      },
+      {
+        "id": "c6-dez-35",
+        "mesFatura": "2026-12",
+        "banco": "C6 Bank",
+        "titularCartao": "Victor Roque",
+        "dataCompra": "25/11/2026",
+        "descricao": "FERRAGEME",
+        "valor": 85.5,
+        "quemPaga": "POUP"
       },
       {
         "id": "sic-dez-1",
