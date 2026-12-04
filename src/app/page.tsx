@@ -35,6 +35,7 @@ import {
   ArrowUpRight,
   Lock,
   Key,
+  Search,
 } from "lucide-react";
 import {
   CartaoBanco,
@@ -185,6 +186,8 @@ export default function DashboardPage() {
   const [compraCartaoPoupParcelas, setCompraCartaoPoupParcelas] = useState("1");
   const [compraCartaoPoupData, setCompraCartaoPoupData] = useState<string>(() => new Date().toISOString().slice(0, 10));
   const [compraCartaoPoupStatus, setCompraCartaoPoupStatus] = useState<"CONFIRMADO" | "PREVISTO">("CONFIRMADO");
+  const [mesesRealizadosAbertos, setMesesRealizadosAbertos] = useState<Record<string, boolean>>({});
+  const [buscaPoupancaRealizado, setBuscaPoupancaRealizado] = useState("");
 
   // Filtro & Visualização da Aba 4 (Cartões)
   const [bancoFiltro, setBancoFiltro] = useState<CartaoBanco>("C6 Bank");
@@ -1007,6 +1010,81 @@ export default function DashboardPage() {
       .filter((p) => p.status === "CONFIRMADO")
       .sort((a, b) => (b.data || "").localeCompare(a.data || ""));
   }, [poupancaCompleta]);
+
+  const poupancaRealizadosPorMes = useMemo(() => {
+    const termo = buscaPoupancaRealizado.trim().toLowerCase();
+    const mapa = new Map<
+      string,
+      {
+        mesAno: string;
+        label: string;
+        itens: MovimentacaoPoupanca[];
+        totalEntradas: number;
+        totalSaidas: number;
+        saldoMes: number;
+      }
+    >();
+
+    for (const mov of poupancaRealizados) {
+      if (termo) {
+        const texto = `${mov.descricao} ${mov.categoria} ${mov.origemCartao || ""}`.toLowerCase();
+        if (!texto.includes(termo)) continue;
+      }
+      const mesAno = mov.data && /^\d{4}-\d{2}/.test(mov.data) ? mov.data.slice(0, 7) : "sem-data";
+      let grupo = mapa.get(mesAno);
+      if (!grupo) {
+        grupo = {
+          mesAno,
+          label: mesAno === "sem-data" ? "Sem data" : formatarMesAnoLabel(mesAno),
+          itens: [],
+          totalEntradas: 0,
+          totalSaidas: 0,
+          saldoMes: 0,
+        };
+        mapa.set(mesAno, grupo);
+      }
+      grupo.itens.push(mov);
+      if (mov.tipo === "ENTRADA") {
+        grupo.totalEntradas += mov.valor;
+        grupo.saldoMes += mov.valor;
+      } else {
+        grupo.totalSaidas += mov.valor;
+        grupo.saldoMes -= mov.valor;
+      }
+    }
+
+    return Array.from(mapa.values()).sort((a, b) => b.mesAno.localeCompare(a.mesAno));
+  }, [poupancaRealizados, buscaPoupancaRealizado]);
+
+  const isMesRealizadoAberto = (mesAno: string): boolean => {
+    if (buscaPoupancaRealizado.trim()) return true;
+    if (mesAno in mesesRealizadosAbertos) return mesesRealizadosAbertos[mesAno];
+    return mesAno >= mesAtualReal;
+  };
+
+  const toggleMesRealizado = (mesAno: string) => {
+    const atual = isMesRealizadoAberto(mesAno);
+    setMesesRealizadosAbertos((prev) => ({
+      ...prev,
+      [mesAno]: !atual,
+    }));
+  };
+
+  const abrirTodosMesesRealizados = () => {
+    const next: Record<string, boolean> = {};
+    poupancaRealizadosPorMes.forEach((g) => {
+      next[g.mesAno] = true;
+    });
+    setMesesRealizadosAbertos(next);
+  };
+
+  const recolherMesesAnteriores = () => {
+    const next: Record<string, boolean> = {};
+    poupancaRealizadosPorMes.forEach((g) => {
+      next[g.mesAno] = g.mesAno >= mesAtualReal;
+    });
+    setMesesRealizadosAbertos(next);
+  };
 
   const poupancaPrevistos = useMemo(() => {
     return [...poupancaCompleta]
@@ -2886,7 +2964,7 @@ export default function DashboardPage() {
                     </span>
                   </div>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    Lançamentos efetivados e creditados/debitados na poupança • Ordem: mais recente para o mais antigo
+                    Mês atual visível por padrão • Meses anteriores recolhidos em botões com o resumo mensal (clique para abrir)
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
@@ -2899,69 +2977,232 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              <div className="divide-y divide-slate-100">
+              {/* Barra rápida de busca e atalhos por mês */}
+              {poupancaRealizados.length > 0 && (
+                <div className="px-6 py-3 bg-slate-50/80 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mr-1">
+                      Meses:
+                    </span>
+                    {poupancaRealizadosPorMes.map((grupo) => {
+                      const aberto = isMesRealizadoAberto(grupo.mesAno);
+                      const isAtualOuFuturo = grupo.mesAno >= mesAtualReal;
+                      return (
+                        <button
+                          key={`pill-${grupo.mesAno}`}
+                          type="button"
+                          onClick={() => toggleMesRealizado(grupo.mesAno)}
+                          className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl border transition ${
+                            aberto
+                              ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
+                              : isAtualOuFuturo
+                              ? "bg-white text-emerald-800 border-emerald-300 hover:bg-emerald-50"
+                              : "bg-white text-slate-700 border-slate-300 hover:bg-slate-100"
+                          }`}
+                          title={aberto ? `Ocultar lançamentos de ${grupo.label}` : `Mostrar lançamentos de ${grupo.label}`}
+                        >
+                          <Calendar className="w-3.5 h-3.5 opacity-80" />
+                          <span>{grupo.label}</span>
+                          <span
+                            className={`text-[10px] px-1.5 py-0.2 rounded-full ${
+                              aberto ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600"
+                            }`}
+                          >
+                            {grupo.itens.length}
+                          </span>
+                          {aberto ? (
+                            <ChevronUp className="w-3.5 h-3.5 opacity-90" />
+                          ) : (
+                            <ChevronDown className="w-3.5 h-3.5 opacity-70" />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <div className="relative flex-1 sm:w-56">
+                      <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        type="text"
+                        value={buscaPoupancaRealizado}
+                        onChange={(e) => setBuscaPoupancaRealizado(e.target.value)}
+                        placeholder="Buscar gasto antigo..."
+                        className="w-full pl-8 pr-7 py-1.5 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                      />
+                      {buscaPoupancaRealizado && (
+                        <button
+                          type="button"
+                          onClick={() => setBuscaPoupancaRealizado("")}
+                          className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 text-xs font-bold"
+                          title="Limpar busca"
+                        >
+                          ✕
+                        </button>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={abrirTodosMesesRealizados}
+                      className="text-[11px] font-bold text-slate-600 hover:text-slate-900 bg-white hover:bg-slate-100 border border-slate-300 px-2.5 py-1.5 rounded-xl transition whitespace-nowrap"
+                    >
+                      Abrir todos
+                    </button>
+                    <button
+                      type="button"
+                      onClick={recolherMesesAnteriores}
+                      className="text-[11px] font-bold text-slate-600 hover:text-slate-900 bg-white hover:bg-slate-100 border border-slate-300 px-2.5 py-1.5 rounded-xl transition whitespace-nowrap"
+                    >
+                      Ocultar anteriores
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              <div className="divide-y divide-slate-200">
                 {poupancaRealizados.length === 0 ? (
                   <div className="p-8 text-center text-slate-400 text-sm">
                     Nenhum lançamento confirmado registrado. Adicione um lançamento confirmado acima ou confirme uma previsão pendente.
                   </div>
+                ) : poupancaRealizadosPorMes.length === 0 ? (
+                  <div className="p-8 text-center text-slate-400 text-sm">
+                    Nenhum lançamento encontrado para &quot;{buscaPoupancaRealizado}&quot;.
+                  </div>
                 ) : (
-                  poupancaRealizados.map((mov) => (
-                    <div key={mov.id} className="px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/70 transition">
-                      <div>
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <p className="text-sm font-semibold text-slate-800">{mov.descricao}</p>
-                          {mov.origemCartao && (
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border bg-emerald-50 text-emerald-700 border-emerald-300 flex items-center gap-1">
-                              <CreditCard className="w-3 h-3 text-emerald-600" />
-                              {mov.origemCartao} {mov.mesFatura ? `• Fatura ${mov.mesFatura}` : ""}
-                            </span>
-                          )}
-                          {mov.origemContaId && (
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border bg-sky-50 text-sky-700 border-sky-300 flex items-center gap-1">
-                              🏠 Conta da Casa
-                            </span>
-                          )}
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border bg-emerald-100 text-emerald-800 border-emerald-300">
-                            ✓ Confirmado
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2 mt-1">
-                          <input
-                            type="date"
-                            value={mov.data}
-                            onChange={(e) => alterarDataPoupanca(mov, e.target.value)}
-                            className="text-xs text-slate-600 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded px-1.5 py-0.5 cursor-pointer font-medium"
-                            title="Clique para editar a data deste lançamento"
-                          />
-                          <span className="text-xs text-slate-400">• {mov.categoria}</span>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-3">
-                        <span className={`font-bold text-base ${mov.tipo === "ENTRADA" ? "text-emerald-600" : "text-rose-600"}`}>
-                          {mov.tipo === "ENTRADA" ? "+" : "-"} {formatarMoeda(mov.valor)}
-                        </span>
-
+                  poupancaRealizadosPorMes.map((grupo) => {
+                    const aberto = isMesRealizadoAberto(grupo.mesAno);
+                    const isAtualOuFuturo = grupo.mesAno >= mesAtualReal;
+                    return (
+                      <div key={grupo.mesAno} className="bg-white">
+                        {/* Botão / Cabeçalho do mês clicável */}
                         <button
                           type="button"
-                          onClick={() => alternarStatusPoupanca(mov)}
-                          className="text-xs font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-300 px-3 py-1.5 rounded-xl shadow-2xs transition flex items-center gap-1.5"
-                          title="Retornar este valor para as previsões futuras pendentes"
+                          onClick={() => toggleMesRealizado(grupo.mesAno)}
+                          className={`w-full px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-left transition ${
+                            aberto
+                              ? "bg-emerald-50/40 hover:bg-emerald-50/70"
+                              : "bg-slate-50/60 hover:bg-slate-100/80"
+                          }`}
                         >
-                          <RotateCcw className="w-3.5 h-3.5 text-amber-600" />
-                          Retorno
+                          <div className="flex items-center gap-2.5 flex-wrap">
+                            <span
+                              className={`w-6 h-6 rounded-lg flex items-center justify-center border ${
+                                aberto
+                                  ? "bg-emerald-600 text-white border-emerald-600"
+                                  : "bg-white text-slate-600 border-slate-300"
+                              }`}
+                            >
+                              {aberto ? (
+                                <ChevronUp className="w-4 h-4" />
+                              ) : (
+                                <ChevronDown className="w-4 h-4" />
+                              )}
+                            </span>
+                            <span className="font-bold text-slate-800 text-sm">{grupo.label}</span>
+                            <span
+                              className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                                isAtualOuFuturo
+                                  ? "bg-emerald-100 text-emerald-800 border-emerald-300"
+                                  : "bg-slate-200/70 text-slate-700 border-slate-300"
+                              }`}
+                            >
+                              {isAtualOuFuturo ? "Mês Atual" : "Histórico Confirmado"}
+                            </span>
+                            <span className="text-xs font-semibold text-slate-500">
+                              • {grupo.itens.length} {grupo.itens.length === 1 ? "lançamento" : "lançamentos"}
+                            </span>
+                          </div>
+
+                          <div className="flex items-center gap-4 flex-wrap text-xs">
+                            {grupo.totalEntradas > 0 && (
+                              <span className="text-emerald-700 font-bold">
+                                +{formatarMoeda(grupo.totalEntradas)}
+                              </span>
+                            )}
+                            {grupo.totalSaidas > 0 && (
+                              <span className="text-rose-600 font-bold">
+                                -{formatarMoeda(grupo.totalSaidas)}
+                              </span>
+                            )}
+                            <span className="text-slate-700 font-semibold bg-white px-2.5 py-1 rounded-lg border border-slate-200">
+                              Saldo do mês:{" "}
+                              <strong className={grupo.saldoMes >= 0 ? "text-emerald-700" : "text-rose-600"}>
+                                {grupo.saldoMes >= 0 ? "+" : ""}
+                                {formatarMoeda(grupo.saldoMes)}
+                              </strong>
+                            </span>
+                            <span className="text-[11px] font-bold text-emerald-700">
+                              {aberto ? "Ocultar" : "Ver extrato"}
+                            </span>
+                          </div>
                         </button>
 
-                        <button
-                          onClick={() => removerMovimentacaoPoupanca(mov)}
-                          className="text-slate-400 hover:text-rose-600 p-1 rounded hover:bg-rose-50 transition"
-                          title="Excluir lançamento"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                        {/* Lista de lançamentos do mês (renderizada apenas quando expandido) */}
+                        {aberto && (
+                          <div className="divide-y divide-slate-100 border-t border-slate-100">
+                            {grupo.itens.map((mov) => (
+                              <div key={mov.id} className="px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/70 transition">
+                                <div>
+                                  <div className="flex items-center gap-2 flex-wrap">
+                                    <p className="text-sm font-semibold text-slate-800">{mov.descricao}</p>
+                                    {mov.origemCartao && (
+                                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border bg-emerald-50 text-emerald-700 border-emerald-300 flex items-center gap-1">
+                                        <CreditCard className="w-3 h-3 text-emerald-600" />
+                                        {mov.origemCartao} {mov.mesFatura ? `• Fatura ${mov.mesFatura}` : ""}
+                                      </span>
+                                    )}
+                                    {mov.origemContaId && (
+                                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border bg-sky-50 text-sky-700 border-sky-300 flex items-center gap-1">
+                                        🏠 Conta da Casa
+                                      </span>
+                                    )}
+                                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full border bg-emerald-100 text-emerald-800 border-emerald-300">
+                                      ✓ Confirmado
+                                    </span>
+                                  </div>
+                                  <div className="flex items-center gap-2 mt-1">
+                                    <input
+                                      type="date"
+                                      value={mov.data}
+                                      onChange={(e) => alterarDataPoupanca(mov, e.target.value)}
+                                      className="text-xs text-slate-600 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded px-1.5 py-0.5 cursor-pointer font-medium"
+                                      title="Clique para editar a data deste lançamento"
+                                    />
+                                    <span className="text-xs text-slate-400">• {mov.categoria}</span>
+                                  </div>
+                                </div>
+
+                                <div className="flex items-center gap-3">
+                                  <span className={`font-bold text-base ${mov.tipo === "ENTRADA" ? "text-emerald-600" : "text-rose-600"}`}>
+                                    {mov.tipo === "ENTRADA" ? "+" : "-"} {formatarMoeda(mov.valor)}
+                                  </span>
+
+                                  <button
+                                    type="button"
+                                    onClick={() => alternarStatusPoupanca(mov)}
+                                    className="text-xs font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-300 px-3 py-1.5 rounded-xl shadow-2xs transition flex items-center gap-1.5"
+                                    title="Retornar este valor para as previsões futuras pendentes"
+                                  >
+                                    <RotateCcw className="w-3.5 h-3.5 text-amber-600" />
+                                    Retorno
+                                  </button>
+
+                                  <button
+                                    onClick={() => removerMovimentacaoPoupanca(mov)}
+                                    className="text-slate-400 hover:text-rose-600 p-1 rounded hover:bg-rose-50 transition"
+                                    title="Excluir lançamento"
+                                  >
+                                    <Trash2 className="w-4 h-4" />
+                                  </button>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
                       </div>
-                    </div>
-                  ))
+                    );
+                  })
                 )}
               </div>
             </div>
