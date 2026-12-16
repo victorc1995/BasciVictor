@@ -128,6 +128,9 @@ export default function DashboardPage() {
     setTimeout(() => setFeedbackMesConfirmado(null), 6000);
   };
 
+const obterSlugCartao = (banco?: CartaoBanco) =>
+  banco === "Sicredi" ? "sicredi" : banco === "Santander" ? "santander" : "c6";
+
   // Estados principais (persistidos em LocalStorage + Backup JSON)
   const [contasCasa, setContasCasa] = useState<ContaCasa[]>(INITIAL_CONTAS_CASA);
   const [poupanca, setPoupanca] = useState<MovimentacaoPoupanca[]>(INITIAL_POUPANCA);
@@ -140,6 +143,8 @@ export default function DashboardPage() {
     "2026-11-c6-le": true,
     "2026-11-sicredi-vic": true,
     "2026-11-sicredi-le": true,
+    "2026-11-santander-vic": true,
+    "2026-11-santander-le": true,
   });
 
   // Modal de inclusão de contas / upload de PDF na Tela Inicial
@@ -905,7 +910,7 @@ export default function DashboardPage() {
           }
         }
 
-        const faturaChave = `${c.mesFatura}-${c.banco === "Sicredi" ? "sicredi" : "c6"}-vic`;
+        const faturaChave = `${c.mesFatura}-${obterSlugCartao(c.banco)}-vic`;
         const faturaPaga = Boolean(faturasPagas[faturaChave] || c.mesFatura < mesAtualReal);
         const parcStr = c.parcelaInfo ? ` (${c.parcelaInfo})` : "";
 
@@ -1113,6 +1118,7 @@ export default function DashboardPage() {
         totalContasFixas: 0,
         totalFaturaC6: 0,
         totalFaturaSicredi: 0,
+        totalFaturaSantander: 0,
         totalGeral: 0,
         isConfirmado: false,
         totalParcelasVictor: 0,
@@ -1210,7 +1216,7 @@ export default function DashboardPage() {
 
       // Gastos Casal
       const contasCasal = p.totalContasFixas;
-      const cartoesCasal = p.totalFaturaC6 + p.totalFaturaSicredi;
+      const cartoesCasal = p.totalFaturaC6 + p.totalFaturaSicredi + p.totalFaturaSantander;
       const totalComprometidoCasal = p.totalGeral;
       const sobraCasal = rendaCasal - totalComprometidoCasal;
       const pctComprometidoCasal = rendaCasal > 0 ? (totalComprometidoCasal / rendaCasal) * 100 : 0;
@@ -1340,24 +1346,32 @@ export default function DashboardPage() {
     let sicrediLe = 0;
     let sicrediDiv = 0;
     let sicrediPoup = 0;
+    let santanderVic = 0;
+    let santanderLe = 0;
+    let santanderDiv = 0;
+    let santanderPoup = 0;
 
     doMes.forEach((item) => {
       if (item.quemPaga === "VIC") {
         vicDireto += item.valor;
         if (item.banco === "C6 Bank") c6Vic += item.valor;
         if (item.banco === "Sicredi") sicrediVic += item.valor;
+        if (item.banco === "Santander") santanderVic += item.valor;
       } else if (item.quemPaga === "LE") {
         leDireto += item.valor;
         if (item.banco === "C6 Bank") c6Le += item.valor;
         if (item.banco === "Sicredi") sicrediLe += item.valor;
+        if (item.banco === "Santander") santanderLe += item.valor;
       } else if (item.quemPaga === "POUP") {
         poupTotal += item.valor;
         if (item.banco === "C6 Bank") c6Poup += item.valor;
         if (item.banco === "Sicredi") sicrediPoup += item.valor;
+        if (item.banco === "Santander") santanderPoup += item.valor;
       } else {
         divTotal += item.valor;
         if (item.banco === "C6 Bank") c6Div += item.valor;
         if (item.banco === "Sicredi") sicrediDiv += item.valor;
+        if (item.banco === "Santander") santanderDiv += item.valor;
       }
     });
 
@@ -1376,13 +1390,17 @@ export default function DashboardPage() {
       sicrediLe,
       sicrediDiv,
       sicrediPoup,
+      santanderVic,
+      santanderLe,
+      santanderDiv,
+      santanderPoup,
       totalVictorCartoes: vicDireto + metadeDiv,
       totalLeticiaCartoes: leDireto + metadeDiv,
       totalGeralCartoes: vicDireto + leDireto + divTotal + poupTotal,
     };
   }, [comprasDoMesSelecionado]);
 
-  // Cálculos do Cartão Selecionado na Aba 4 (C6 Bank ou Sicredi exclusivamente)
+  // Cálculos do Cartão Selecionado na Aba 4 (C6 Bank, Sicredi ou Santander exclusivamente)
   const resumoCartaoSelecionado = useMemo(() => {
     const doCartao = comprasDoMesSelecionado.filter(
       (c) => c.banco === bancoFiltro
@@ -1414,7 +1432,7 @@ export default function DashboardPage() {
   }, [comprasDoMesSelecionado, bancoFiltro]);
 
   // Projeção de Parcelas Futuras do Cartão Selecionado na Aba 4
-  // C6 Bank: de Dezembro/2026 para frente
+  // C6 Bank & Santander: de Dezembro/2026 para frente
   // Sicredi: de Janeiro/2027 para frente (já que a fatura de dezembro/2026 já está incluída no sistema)
   const mesBaseProjecaoCartao = useMemo(() => {
     if (bancoFiltro === "Sicredi") {
@@ -1493,49 +1511,33 @@ export default function DashboardPage() {
       contaOriginal?: ContaCasa;
     }[] = [];
 
-    // 1. Fatura C6 Bank Victor (se houver valor no mês)
-    const valC6Vic = resumoCartoesMes.c6Vic + resumoCartoesMes.c6Div / 2;
-    if (valC6Vic > 0) {
-      const chave = `${mesSelecionado}-c6-vic`;
-      itens.push({
-        id: `fatura-c6-${mesSelecionado}-vic`,
-        isFaturaCartao: true,
-        banco: "C6 Bank",
-        descricao: "Fatura C6 Bank",
-        subtitulo:
-          resumoCartoesMes.c6Div > 0
-            ? `Exclusivo: ${formatarMoeda(resumoCartoesMes.c6Vic)} • 50% Dividido: ${formatarMoeda(resumoCartoesMes.c6Div / 2)}`
-            : "100% Victor",
-        categoria: "Fatura Cartão",
-        vencimento: `${mesSelecionado}-01`,
-        valor: valC6Vic,
-        quemPaga: "VIC",
-        pago: !!faturasPagas[chave],
-        chaveFatura: chave,
-      });
-    }
+    const cartoesExibicao: { banco: CartaoBanco; slug: string; diaVenc: string; excl: number; div: number }[] = [
+      { banco: "C6 Bank", slug: "c6", diaVenc: "01", excl: resumoCartoesMes.c6Vic, div: resumoCartoesMes.c6Div },
+      { banco: "Sicredi", slug: "sicredi", diaVenc: "03", excl: resumoCartoesMes.sicrediVic, div: resumoCartoesMes.sicrediDiv },
+      { banco: "Santander", slug: "santander", diaVenc: "01", excl: resumoCartoesMes.santanderVic, div: resumoCartoesMes.santanderDiv },
+    ];
 
-    // 2. Fatura Sicredi Victor (se houver valor no mês)
-    const valSicrediVic = resumoCartoesMes.sicrediVic + resumoCartoesMes.sicrediDiv / 2;
-    if (valSicrediVic > 0) {
-      const chave = `${mesSelecionado}-sicredi-vic`;
+    cartoesExibicao.forEach(({ banco, slug, diaVenc, excl, div }) => {
+      const val = excl + div / 2;
+      if (val <= 0) return;
+      const chave = `${mesSelecionado}-${slug}-vic`;
       itens.push({
-        id: `fatura-sicredi-${mesSelecionado}-vic`,
+        id: `fatura-${slug}-${mesSelecionado}-vic`,
         isFaturaCartao: true,
-        banco: "Sicredi",
-        descricao: "Fatura Sicredi",
+        banco,
+        descricao: `Fatura ${banco}`,
         subtitulo:
-          resumoCartoesMes.sicrediDiv > 0
-            ? `Exclusivo: ${formatarMoeda(resumoCartoesMes.sicrediVic)} • 50% Dividido: ${formatarMoeda(resumoCartoesMes.sicrediDiv / 2)}`
+          div > 0
+            ? `Exclusivo: ${formatarMoeda(excl)} • 50% Dividido: ${formatarMoeda(div / 2)}`
             : "100% Victor",
         categoria: "Fatura Cartão",
-        vencimento: `${mesSelecionado}-03`,
-        valor: valSicrediVic,
+        vencimento: `${mesSelecionado}-${diaVenc}`,
+        valor: val,
         quemPaga: "VIC",
         pago: !!faturasPagas[chave],
         chaveFatura: chave,
       });
-    }
+    });
 
     // 3. Contas da Casa do Victor (100% ou 50% divididas)
     resumoMensalCasal.contasDoMes
@@ -1580,49 +1582,33 @@ export default function DashboardPage() {
       contaOriginal?: ContaCasa;
     }[] = [];
 
-    // 1. Fatura C6 Bank Letícia
-    const valC6Le = resumoCartoesMes.c6Le + resumoCartoesMes.c6Div / 2;
-    if (valC6Le > 0) {
-      const chave = `${mesSelecionado}-c6-le`;
-      itens.push({
-        id: `fatura-c6-${mesSelecionado}-le`,
-        isFaturaCartao: true,
-        banco: "C6 Bank",
-        descricao: "Fatura C6 Bank",
-        subtitulo:
-          resumoCartoesMes.c6Div > 0
-            ? `Exclusivo: ${formatarMoeda(resumoCartoesMes.c6Le)} • 50% Dividido: ${formatarMoeda(resumoCartoesMes.c6Div / 2)}`
-            : "100% Letícia",
-        categoria: "Fatura Cartão",
-        vencimento: `${mesSelecionado}-01`,
-        valor: valC6Le,
-        quemPaga: "LE",
-        pago: !!faturasPagas[chave],
-        chaveFatura: chave,
-      });
-    }
+    const cartoesExibicao: { banco: CartaoBanco; slug: string; diaVenc: string; excl: number; div: number }[] = [
+      { banco: "C6 Bank", slug: "c6", diaVenc: "01", excl: resumoCartoesMes.c6Le, div: resumoCartoesMes.c6Div },
+      { banco: "Sicredi", slug: "sicredi", diaVenc: "03", excl: resumoCartoesMes.sicrediLe, div: resumoCartoesMes.sicrediDiv },
+      { banco: "Santander", slug: "santander", diaVenc: "01", excl: resumoCartoesMes.santanderLe, div: resumoCartoesMes.santanderDiv },
+    ];
 
-    // 2. Fatura Sicredi Letícia
-    const valSicrediLe = resumoCartoesMes.sicrediLe + resumoCartoesMes.sicrediDiv / 2;
-    if (valSicrediLe > 0) {
-      const chave = `${mesSelecionado}-sicredi-le`;
+    cartoesExibicao.forEach(({ banco, slug, diaVenc, excl, div }) => {
+      const val = excl + div / 2;
+      if (val <= 0) return;
+      const chave = `${mesSelecionado}-${slug}-le`;
       itens.push({
-        id: `fatura-sicredi-${mesSelecionado}-le`,
+        id: `fatura-${slug}-${mesSelecionado}-le`,
         isFaturaCartao: true,
-        banco: "Sicredi",
-        descricao: "Fatura Sicredi",
+        banco,
+        descricao: `Fatura ${banco}`,
         subtitulo:
-          resumoCartoesMes.sicrediDiv > 0
-            ? `Exclusivo: ${formatarMoeda(resumoCartoesMes.sicrediLe)} • 50% Dividido: ${formatarMoeda(resumoCartoesMes.sicrediDiv / 2)}`
+          div > 0
+            ? `Exclusivo: ${formatarMoeda(excl)} • 50% Dividido: ${formatarMoeda(div / 2)}`
             : "100% Letícia",
         categoria: "Fatura Cartão",
-        vencimento: `${mesSelecionado}-03`,
-        valor: valSicrediLe,
+        vencimento: `${mesSelecionado}-${diaVenc}`,
+        valor: val,
         quemPaga: "LE",
         pago: !!faturasPagas[chave],
         chaveFatura: chave,
       });
-    }
+    });
 
     // 3. Contas da Casa da Letícia (100% ou 50% divididas)
     resumoMensalCasal.contasDoMes
@@ -1868,7 +1854,7 @@ export default function DashboardPage() {
         setNovaCategoria(dados.categoria);
       }
 
-      // Se for fatura de cartão (C6 Bank ou Sicredi)
+      // Se for fatura de cartão (C6 Bank, Sicredi ou Santander)
       if (dados.isFaturaCartao && dados.bancoCartao) {
         const banco = dados.bancoCartao;
         const compras = parsearLinhasFatura(dados.textoCompleto, banco, mesAlvo);
@@ -1899,13 +1885,14 @@ export default function DashboardPage() {
 
         // Registra automaticamente a fatura em contasCasa para o mês alvo
         setContasCasa((prev) => {
-          const faturaId = `fatura-${banco === "Sicredi" ? "sicredi" : "c6"}-${mesAlvo}`;
+          const bancoSlug = obterSlugCartao(banco);
+          const faturaId = `fatura-${bancoSlug}-${mesAlvo}`;
           const idx = prev.findIndex(
             (c) =>
               c.mesAno === mesAlvo &&
               (c.id === faturaId ||
                 (c.categoria === "Fatura Cartão" &&
-                  c.descricao.toLowerCase().includes(banco === "Sicredi" ? "sicredi" : "c6")))
+                  c.descricao.toLowerCase().includes(bancoSlug)))
           );
           const contaFatura: ContaCasa = {
             id: idx >= 0 ? prev[idx].id : faturaId,
@@ -2042,7 +2029,7 @@ export default function DashboardPage() {
     if (!mov) return;
 
     if (mov.origemCompraId) {
-      const faturaChave = `${mov.mesFatura}-${mov.origemCartao === "Sicredi" ? "sicredi" : "c6"}-vic`;
+      const faturaChave = `${mov.mesFatura}-${obterSlugCartao(mov.origemCartao)}-vic`;
       setFaturasPagas((prev) => ({
         ...prev,
         [faturaChave]: !prev[faturaChave],
@@ -2285,7 +2272,7 @@ export default function DashboardPage() {
             { id: "inicio", label: "1. Tela Inicial", icon: Wallet },
             { id: "poupanca", label: "2. Poupança & Metas", icon: PiggyBank },
             { id: "salarios", label: "3. Salários (Legislação RS)", icon: BadgeDollarSign },
-            { id: "cartoes", label: "4. Cartões (C6 & Sicredi)", icon: CreditCard },
+            { id: "cartoes", label: "4. Cartões (C6, Sicredi & Santander)", icon: CreditCard },
             { id: "contas", label: "5. Contas & Projeção 6 Meses", icon: CalendarRange },
             { id: "analise", label: "6. Análise Victor & Letícia", icon: BarChart3 },
           ].map((item) => {
@@ -2914,6 +2901,7 @@ export default function DashboardPage() {
                   >
                     <option value="C6 Bank">C6 Bank</option>
                     <option value="Sicredi">Sicredi</option>
+                    <option value="Santander">Santander</option>
                   </select>
                 </div>
                 <div>
@@ -3396,15 +3384,15 @@ export default function DashboardPage() {
               mesSelecionado={mesSelecionado}
               mesAtual={mesAtualReal}
               onSelecionarMes={handleSelecionarMes}
-              subtitulo="Consulte as faturas dos cartões C6 e Sicredi de qualquer mês ou confira o mês corrente"
+              subtitulo="Consulte as faturas dos cartões C6 Bank, Sicredi e Santander de qualquer mês ou confira o mês corrente"
               modoDark={false}
             />
 
-            {/* Seletor C6 Bank vs Sicredi + Alternador de Visualização (Fatura Atual vs Projeção) */}
+            {/* Seletor C6 Bank vs Sicredi vs Santander + Alternador de Visualização (Fatura Atual vs Projeção) */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
               <div className="flex flex-wrap items-center gap-3">
                 <div className="flex gap-1.5 bg-slate-100 p-1 rounded-xl">
-                  {(["C6 Bank", "Sicredi"] as CartaoBanco[]).map((banco) => (
+                  {(["C6 Bank", "Sicredi", "Santander"] as CartaoBanco[]).map((banco) => (
                     <button
                       key={banco}
                       onClick={() => {
@@ -3926,7 +3914,7 @@ export default function DashboardPage() {
                       >
                         <div className="flex justify-between">
                           <span>Cartões / Parc:</span>
-                          <span className="font-medium">{formatarMoeda(proj.totalFaturaC6 + proj.totalFaturaSicredi)}</span>
+                          <span className="font-medium">{formatarMoeda(proj.totalFaturaC6 + proj.totalFaturaSicredi + proj.totalFaturaSantander)}</span>
                         </div>
                         <div className="flex justify-between text-blue-600 font-semibold pt-0.5 border-t border-slate-100/60">
                           <span>Victor (Parc):</span>
@@ -4066,7 +4054,7 @@ export default function DashboardPage() {
                     </p>
                   </div>
                   <span className="text-sm font-extrabold text-emerald-600">
-                    Total: {formatarMoeda(dadosMesVisualizado.totalFaturaC6 + dadosMesVisualizado.totalFaturaSicredi)}
+                    Total: {formatarMoeda(dadosMesVisualizado.totalFaturaC6 + dadosMesVisualizado.totalFaturaSicredi + dadosMesVisualizado.totalFaturaSantander)}
                   </span>
                 </div>
 
@@ -4173,7 +4161,7 @@ export default function DashboardPage() {
                 <span className="text-xs text-slate-500 font-semibold block uppercase">Total Contas & Cartões</span>
                 <p className="text-2xl font-black text-slate-900 mt-1">{formatarMoeda(resumoMensalCasal.totalGastoCasal)}</p>
                 <span className="text-[11px] text-slate-400 mt-1 block">
-                  Contas Fixas + Faturas C6 & Sicredi
+                  Contas Fixas + Faturas C6, Sicredi & Santander
                 </span>
               </div>
 
@@ -4284,29 +4272,23 @@ export default function DashboardPage() {
                     </div>
 
                     <div className="space-y-2 text-xs">
-                      <div className="flex justify-between items-center bg-white p-2.5 rounded-lg border border-slate-100">
-                        <div>
-                          <p className="font-bold text-slate-800">Fatura C6 Bank</p>
-                          <p className="text-[11px] text-slate-500">
-                            Exclusivo: {formatarMoeda(resumoCartoesMes.c6Vic)} • 50% Dividido: {formatarMoeda(resumoCartoesMes.c6Div / 2)}
-                          </p>
+                      {[
+                        { nome: "Fatura C6 Bank", excl: resumoCartoesMes.c6Vic, div: resumoCartoesMes.c6Div },
+                        { nome: "Fatura Sicredi", excl: resumoCartoesMes.sicrediVic, div: resumoCartoesMes.sicrediDiv },
+                        { nome: "Fatura Santander", excl: resumoCartoesMes.santanderVic, div: resumoCartoesMes.santanderDiv },
+                      ].map((f) => (
+                        <div key={f.nome} className="flex justify-between items-center bg-white p-2.5 rounded-lg border border-slate-100">
+                          <div>
+                            <p className="font-bold text-slate-800">{f.nome}</p>
+                            <p className="text-[11px] text-slate-500">
+                              Exclusivo: {formatarMoeda(f.excl)} • 50% Dividido: {formatarMoeda(f.div / 2)}
+                            </p>
+                          </div>
+                          <span className="font-extrabold text-slate-900">
+                            {formatarMoeda(f.excl + f.div / 2)}
+                          </span>
                         </div>
-                        <span className="font-extrabold text-slate-900">
-                          {formatarMoeda(resumoCartoesMes.c6Vic + resumoCartoesMes.c6Div / 2)}
-                        </span>
-                      </div>
-
-                      <div className="flex justify-between items-center bg-white p-2.5 rounded-lg border border-slate-100">
-                        <div>
-                          <p className="font-bold text-slate-800">Fatura Sicredi</p>
-                          <p className="text-[11px] text-slate-500">
-                            Exclusivo: {formatarMoeda(resumoCartoesMes.sicrediVic)} • 50% Dividido: {formatarMoeda(resumoCartoesMes.sicrediDiv / 2)}
-                          </p>
-                        </div>
-                        <span className="font-extrabold text-slate-900">
-                          {formatarMoeda(resumoCartoesMes.sicrediVic + resumoCartoesMes.sicrediDiv / 2)}
-                        </span>
-                      </div>
+                      ))}
                     </div>
                   </div>
 
@@ -4450,29 +4432,23 @@ export default function DashboardPage() {
                     </div>
 
                     <div className="space-y-2 text-xs">
-                      <div className="flex justify-between items-center bg-white p-2.5 rounded-lg border border-slate-100">
-                        <div>
-                          <p className="font-bold text-slate-800">Fatura C6 Bank</p>
-                          <p className="text-[11px] text-slate-500">
-                            Exclusivo: {formatarMoeda(resumoCartoesMes.c6Le)} • 50% Dividido: {formatarMoeda(resumoCartoesMes.c6Div / 2)}
-                          </p>
+                      {[
+                        { nome: "Fatura C6 Bank", excl: resumoCartoesMes.c6Le, div: resumoCartoesMes.c6Div },
+                        { nome: "Fatura Sicredi", excl: resumoCartoesMes.sicrediLe, div: resumoCartoesMes.sicrediDiv },
+                        { nome: "Fatura Santander", excl: resumoCartoesMes.santanderLe, div: resumoCartoesMes.santanderDiv },
+                      ].map((f) => (
+                        <div key={f.nome} className="flex justify-between items-center bg-white p-2.5 rounded-lg border border-slate-100">
+                          <div>
+                            <p className="font-bold text-slate-800">{f.nome}</p>
+                            <p className="text-[11px] text-slate-500">
+                              Exclusivo: {formatarMoeda(f.excl)} • 50% Dividido: {formatarMoeda(f.div / 2)}
+                            </p>
+                          </div>
+                          <span className="font-extrabold text-slate-900">
+                            {formatarMoeda(f.excl + f.div / 2)}
+                          </span>
                         </div>
-                        <span className="font-extrabold text-slate-900">
-                          {formatarMoeda(resumoCartoesMes.c6Le + resumoCartoesMes.c6Div / 2)}
-                        </span>
-                      </div>
-
-                      <div className="flex justify-between items-center bg-white p-2.5 rounded-lg border border-slate-100">
-                        <div>
-                          <p className="font-bold text-slate-800">Fatura Sicredi</p>
-                          <p className="text-[11px] text-slate-500">
-                            Exclusivo: {formatarMoeda(resumoCartoesMes.sicrediLe)} • 50% Dividido: {formatarMoeda(resumoCartoesMes.sicrediDiv / 2)}
-                          </p>
-                        </div>
-                        <span className="font-extrabold text-slate-900">
-                          {formatarMoeda(resumoCartoesMes.sicrediLe + resumoCartoesMes.sicrediDiv / 2)}
-                        </span>
-                      </div>
+                      ))}
                     </div>
                   </div>
 
@@ -4945,7 +4921,7 @@ export default function DashboardPage() {
                           {/* Destaques / Avisos do Mês */}
                           {m.mesAno === "2026-11" && (
                             <p className="text-[11px] text-blue-700 font-medium bg-blue-50/60 p-2 rounded-lg border border-blue-100">
-                              💳 Faturas de cartão fechadas e conferidas (C6 + Sicredi)
+                              💳 Faturas de cartão fechadas e conferidas (C6 + Sicredi + Santander)
                             </p>
                           )}
                           {m.mesAno === "2026-12" && (
@@ -5185,7 +5161,7 @@ export default function DashboardPage() {
                             <td className="px-4 py-3 text-[11px] text-slate-600">
                               {p.mesAno === "2026-11" && (
                                 <span className="text-blue-700 font-semibold">
-                                  Faturas fechadas (C6 + Sicredi)
+                                  Faturas fechadas (C6 + Sicredi + Santander)
                                 </span>
                               )}
                               {p.mesAno === "2026-12" && (
@@ -5279,7 +5255,7 @@ export default function DashboardPage() {
                     <option value="Telefone">Telefone / Celular (Vivo / Claro / Tim)</option>
                     <option value="Aluguel">Aluguel / Condomínio / IPTU</option>
                     <option value="Carro">Carro / Seguro / IPVA / Financiamento</option>
-                    <option value="Fatura Cartão">Fatura de Cartão (C6 Bank / Sicredi)</option>
+                    <option value="Fatura Cartão">Fatura de Cartão (C6 Bank / Sicredi / Santander)</option>
                     <option value="Outros">Outros Boletos (Digitar Categoria Manual)</option>
                   </select>
                 </div>
@@ -5431,7 +5407,7 @@ export default function DashboardPage() {
                   <FileText className="w-10 h-10 text-emerald-600 mb-3 group-hover:scale-110 transition transform" />
                   <span className="text-sm font-bold text-slate-800">Clique para selecionar qualquer conta em PDF</span>
                   <span className="text-xs text-slate-500 mt-1 max-w-sm">
-                    Luz (CEEE), Água (Corsan), Vero, Vivo, Claro, Financiamento, Boletos gerais ou Faturas (C6/Sicredi).
+                    Luz (CEEE), Água (Corsan), Vero, Vivo, Claro, Financiamento, Boletos gerais ou Faturas (C6/Sicredi/Santander).
                   </span>
                   <span className="mt-3 text-[11px] font-semibold text-emerald-700 bg-emerald-100 px-3 py-1 rounded-full">
                     Extração automática instantânea
@@ -5492,7 +5468,7 @@ export default function DashboardPage() {
             <div className="bg-amber-50/80 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 space-y-1.5">
               <p className="font-semibold flex items-center gap-1.5">
                 <Key className="w-3.5 h-3.5 text-amber-600 flex-shrink-0" />
-                Dicas de senha para faturas bancárias (Sicredi):
+                Dicas de senha para faturas bancárias (Sicredi / Santander):
               </p>
               <ul className="list-disc list-inside text-[11px] text-amber-800 space-y-0.5 pl-1">
                 <li>Geralmente são os <strong>5 ou 6 primeiros dígitos do CPF</strong> do titular (ex: <code>032252</code> ou <code>017474</code>);</li>

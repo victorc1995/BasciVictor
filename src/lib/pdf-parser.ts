@@ -268,6 +268,21 @@ export function identificarCategoriaEEmissor(texto: string): {
     };
   }
 
+  if (
+    upper.includes("SANTANDER") ||
+    upper.includes("BANCO SANTANDER") ||
+    upper.includes("CARTAO SANTANDER") ||
+    upper.includes("CARTÃO SANTANDER") ||
+    upper.includes("SANTANDER WAY")
+  ) {
+    return {
+      categoria: "Fatura Cartão",
+      descricao: "Fatura Santander",
+      isFaturaCartao: true,
+      bancoCartao: "Santander",
+    };
+  }
+
   if (upper.includes("PICPAY")) {
     return {
       categoria: "Fatura Cartão",
@@ -657,7 +672,8 @@ export function parsearLinhasFatura(
   mesFatura: string
 ): Omit<CompraCartao, "id">[] {
   const resultados: Omit<CompraCartao, "id">[] = [];
-  const titularAtual = banco === "C6 Bank" ? "Victor / Letícia" : "Sicredi Master";
+  const titularAtual =
+    banco === "C6 Bank" || banco === "Santander" ? "Victor / Letícia" : "Sicredi Master";
   const lines = texto.split("\n");
 
   // 1. Tabela Extrato Sicredi (Cartão Data Cidade Tipo Descrição Valor (R$) QUEM Data de pagamento)
@@ -710,7 +726,7 @@ export function parsearLinhasFatura(
       if (!isNaN(val) && val !== 0) {
         resultados.push({
           mesFatura,
-          banco: "C6 Bank",
+          banco: banco === "Santander" ? "Santander" : "C6 Bank",
           titularCartao: m[2].trim(),
           dataCompra: m[1],
           descricao: cleanDesc || descFull,

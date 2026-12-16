@@ -246,6 +246,116 @@ export async function syncHumanReadableTabsToGoogleSheets(dbData: any): Promise<
   }
 
   // ---------------------------------------------------------------------------
+  // 2B. ABA: Cartão Santander (espelho idêntico ao C6 Bank)
+  // ---------------------------------------------------------------------------
+  const santanderDez = comprasCartao
+    .filter((c) => c.banco === "Santander" && c.mesFatura === "2026-12")
+    .sort((a, b) => (b.dataCompra || "").localeCompare(a.dataCompra || ""));
+
+  const santanderNov = comprasCartao
+    .filter((c) => c.banco === "Santander" && c.mesFatura === "2026-11")
+    .sort((a, b) => (b.dataCompra || "").localeCompare(a.dataCompra || ""));
+
+  const santanderDezCount = santanderDez.length;
+  const santanderDezStartRow = 11;
+  const santanderDezEndRow =
+    santanderDezCount > 0 ? santanderDezStartRow + santanderDezCount - 1 : santanderDezStartRow;
+
+  const rowsSantander: (string | number)[][] = [
+    ["FATURAS CARTÃO SANTANDER - CONTROLE & RATEIO", "", "", "", "", "", "", ""],
+    ["Mês em Destaque:", "Dezembro/2026", "Link da Aplicação:", "https://basci-victor.vercel.app", "", "", "", ""],
+    ["", "", "", "", "", "", "", ""],
+    ["RESUMO DEZEMBRO/2026", "VALOR (R$)", "DETALHES / RATEIO", "", "", "", "", ""],
+    [
+      "Total Fatura Santander Dezembro",
+      santanderDezCount > 0 ? `=SOMA(F${santanderDezStartRow}:F${santanderDezEndRow})` : 0,
+      "Soma de todos os lançamentos do mês",
+    ],
+    [
+      "Parte Victor (Direto + 50% Dividido)",
+      santanderDezCount > 0
+        ? `=SOMASE(G${santanderDezStartRow}:G${santanderDezEndRow}; "VIC"; F${santanderDezStartRow}:F${santanderDezEndRow}) + SOMASE(G${santanderDezStartRow}:G${santanderDezEndRow}; "DIV"; F${santanderDezStartRow}:F${santanderDezEndRow})/2`
+        : 0,
+      "Responsabilidade direta de Victor",
+    ],
+    [
+      "Parte Letícia (Direto + 50% Dividido)",
+      santanderDezCount > 0
+        ? `=SOMASE(G${santanderDezStartRow}:G${santanderDezEndRow}; "LE"; F${santanderDezStartRow}:F${santanderDezEndRow}) + SOMASE(G${santanderDezStartRow}:G${santanderDezEndRow}; "DIV"; F${santanderDezStartRow}:F${santanderDezEndRow})/2`
+        : 0,
+      "Responsabilidade direta de Letícia",
+    ],
+    [
+      "Pago com a Poupança (POUP)",
+      santanderDezCount > 0
+        ? `=SOMASE(G${santanderDezStartRow}:G${santanderDezEndRow}; "POUP"; F${santanderDezStartRow}:F${santanderDezEndRow})`
+        : 0,
+      "Compensado na Poupança",
+    ],
+    ["", "", "", "", "", "", "", ""],
+    [
+      "Mês Fatura",
+      "Data Compra",
+      "Titular",
+      "Descrição",
+      "Parcela",
+      "Valor (R$)",
+      "Quem Paga",
+      "Status",
+    ],
+  ];
+
+  santanderDez.forEach((c) => {
+    rowsSantander.push([
+      c.mesFatura || "2026-12",
+      c.dataCompra || "",
+      c.titularCartao || "Santander",
+      c.descricao || "",
+      c.parcelaInfo || "-",
+      toNum(c.valor),
+      c.quemPaga || "DIV",
+      "CONFIRMADO",
+    ]);
+  });
+
+  if (santanderNov.length > 0) {
+    const santanderNovStartRow = rowsSantander.length + 6;
+    const santanderNovEndRow = santanderNovStartRow + santanderNov.length - 1;
+
+    rowsSantander.push(["", "", "", "", "", "", "", ""]);
+    rowsSantander.push(["FATURA ANTERIOR - NOVEMBRO/2026", "", "", "", "", "", "", ""]);
+    rowsSantander.push([
+      "Total Fatura Novembro",
+      `=SOMA(F${santanderNovStartRow}:F${santanderNovEndRow})`,
+      "Fatura fechada e quitada",
+    ]);
+    rowsSantander.push(["", "", "", "", "", "", "", ""]);
+    rowsSantander.push([
+      "Mês Fatura",
+      "Data Compra",
+      "Titular",
+      "Descrição",
+      "Parcela",
+      "Valor (R$)",
+      "Quem Paga",
+      "Status",
+    ]);
+
+    santanderNov.forEach((c) => {
+      rowsSantander.push([
+        c.mesFatura || "2026-11",
+        c.dataCompra || "",
+        c.titularCartao || "Santander",
+        c.descricao || "",
+        c.parcelaInfo || "-",
+        toNum(c.valor),
+        c.quemPaga || "DIV",
+        "PAGO",
+      ]);
+    });
+  }
+
+  // ---------------------------------------------------------------------------
   // 3. ABA: Contas Casa
   // ---------------------------------------------------------------------------
   const contasDez = contasCasa
@@ -399,7 +509,8 @@ export async function syncHumanReadableTabsToGoogleSheets(dbData: any): Promise<
           }
         }
       }
-      const faturaChave = `${c.mesFatura}-${c.banco === "Sicredi" ? "sicredi" : "c6"}-vic`;
+      const bancoSlug = c.banco === "Sicredi" ? "sicredi" : c.banco === "Santander" ? "santander" : "c6";
+      const faturaChave = `${c.mesFatura}-${bancoSlug}-vic`;
       const faturaPaga = Boolean(faturasPagas[faturaChave] || (c.mesFatura && c.mesFatura < mesAtualReal));
       return {
         id: `poup-cartao-${c.id}`,
@@ -492,22 +603,24 @@ export async function syncHumanReadableTabsToGoogleSheets(dbData: any): Promise<
     ["(-) Total Contas da Casa (Dezembro)", "='Contas Casa'!B5", "Aba 'Contas Casa'", ""],
     ["(-) Fatura Cartão Sicredi (Dezembro)", "='Cartão Sicredi'!B5", "Aba 'Cartão Sicredi'", ""],
     ["(-) Fatura Cartão C6 Bank (Dezembro)", "='Cartão C6 Bank'!B5", "Aba 'Cartão C6 Bank'", ""],
+    ["(-) Fatura Cartão Santander (Dezembro)", "='Cartão Santander'!B5", "Aba 'Cartão Santander'", ""],
     [
       "(-) Parcelas de Cartão Pagas pela Poupança",
-      "='Cartão Sicredi'!B8 + 'Cartão C6 Bank'!B8",
+      "='Cartão Sicredi'!B8 + 'Cartão C6 Bank'!B8 + 'Cartão Santander'!B8",
       "Compensadas na Poupança (não saem do salário)",
       "",
     ],
-    ["(=) TOTAL DESPESAS COMPROMETIDAS (RENDA)", "=B9+B10+B11-B12", "Despesas pagas com o salário do mês", ""],
-    ["(=) SOBRA / SALDO LIVRE DO MÊS", "=B7-B13", "Economia mensal da família", ""],
+    ["(=) TOTAL DESPESAS COMPROMETIDAS (RENDA)", "=B9+B10+B11+B12-B13", "Despesas pagas com o salário do mês", ""],
+    ["(=) SOBRA / SALDO LIVRE DO MÊS", "=B7-B14", "Economia mensal da família", ""],
     ["", "", "", ""],
     ["2. RATEIO INDIVIDUAL DAS DESPESAS", "VICTOR", "LETÍCIA", "POUPANÇA"],
     ["Contas da Casa", "='Contas Casa'!B6", "='Contas Casa'!B7", 0],
     ["Fatura Cartão Sicredi", "='Cartão Sicredi'!B6", "='Cartão Sicredi'!B7", "='Cartão Sicredi'!B8"],
     ["Fatura Cartão C6 Bank", "='Cartão C6 Bank'!B6", "='Cartão C6 Bank'!B7", "='Cartão C6 Bank'!B8"],
-    ["TOTAL GASTOS INDIVIDUAIS", "=B17+B18+B19", "=C17+C18+C19", "=D17+D18+D19"],
+    ["Fatura Cartão Santander", "='Cartão Santander'!B6", "='Cartão Santander'!B7", "='Cartão Santander'!B8"],
+    ["TOTAL GASTOS INDIVIDUAIS", "=B18+B19+B20+B21", "=C18+C19+C20+C21", "=D18+D19+D20+D21"],
     ["Renda Líquida de Cada Um", "=B5", "=B6", "-"],
-    ["Sobra Individual no Mês", "=B21-B20", "=C21-C20", "-"],
+    ["Sobra Individual no Mês", "=B23-B22", "=C23-C22", "-"],
     ["", "", "", ""],
     ["3. RESERVA & POUPANÇA", "VALOR (R$)", "DETALHES", ""],
     ["Reserva de Emergência Intocável", "='Poupança & Metas'!B6", "Meta de R$ 5.000 atingida", ""],
@@ -517,7 +630,7 @@ export async function syncHumanReadableTabsToGoogleSheets(dbData: any): Promise<
 
   // ---------------------------------------------------------------------------
   // Atualiza Poupança & Metas e Dashboard Geral ao salvar no site.
-  // As abas Contas Casa, Salários, Cartão Sicredi e Cartão C6 Bank são mantidas
+  // As abas Contas Casa, Salários, Cartão Sicredi, Cartão C6 Bank e Cartão Santander são mantidas
   // sem sobrescrita automática para preservar lançamentos e fórmulas manuais.
   // ---------------------------------------------------------------------------
   const valueData = [

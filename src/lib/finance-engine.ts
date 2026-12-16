@@ -1,5 +1,5 @@
 export type Pagador = "VIC" | "LE" | "DIV" | "POUP";
-export type CartaoBanco = "C6 Bank" | "Sicredi";
+export type CartaoBanco = "C6 Bank" | "Sicredi" | "Santander";
 
 export interface ContaCasa {
   id: string;
@@ -224,6 +224,7 @@ export interface ProjecaoMesContas {
   totalContasFixas: number;
   totalFaturaC6: number;
   totalFaturaSicredi: number;
+  totalFaturaSantander: number;
   totalGeral: number;
   isConfirmado: boolean;
   totalParcelasVictor: number;
@@ -598,10 +599,12 @@ export function calcularProjecao6Meses(
     const parcelasProjetadas: ProjecaoMesContas["parcelasProjetadas"] = [];
     let totalFaturaC6 = 0;
     let totalFaturaSicredi = 0;
+    let totalFaturaSantander = 0;
 
     for (const c of comprasDoMesAlvo) {
       if (c.banco === "C6 Bank") totalFaturaC6 += c.valor;
       if (c.banco === "Sicredi") totalFaturaSicredi += c.valor;
+      if (c.banco === "Santander") totalFaturaSantander += c.valor;
 
       const pInfo = parseParcela(c.parcelaInfo);
       const valorVictor = c.quemPaga === "VIC" ? c.valor : c.quemPaga === "DIV" ? c.valor / 2 : 0;
@@ -632,7 +635,7 @@ export function calcularProjecao6Meses(
 
     const totalCartoes = hasFaturaConfirmada
       ? valorFaturaCadastrada
-      : totalFaturaC6 + totalFaturaSicredi;
+      : totalFaturaC6 + totalFaturaSicredi + totalFaturaSantander;
 
     // Separação de Gastos Victor vs Letícia vs Poupança no Mês Projetado
     const totalParcelasVictor = parcelasProjetadas.reduce((acc, p) => acc + p.valorVictor, 0);
@@ -661,6 +664,7 @@ export function calcularProjecao6Meses(
       totalContasFixas,
       totalFaturaC6,
       totalFaturaSicredi,
+      totalFaturaSantander,
       totalGeral: totalContasFixas + totalCartoes,
       isConfirmado: offset === 0 || hasFaturaConfirmada,
       totalParcelasVictor,
@@ -681,7 +685,7 @@ export function calcularProjecao6Meses(
 }
 
 /**
- * Projeta as parcelas futuras de um cartão específico (C6 Bank ou Sicredi)
+ * Projeta as parcelas futuras de um cartão específico (C6 Bank, Sicredi ou Santander)
  * separando os valores de Victor e Letícia para cada um dos próximos meses.
  * Mantém a projeção ativa em meses futuros sem zerar parcelas!
  */

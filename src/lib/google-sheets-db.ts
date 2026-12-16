@@ -249,7 +249,7 @@ function mapearCategoriaAuto(cat: string, desc: string): any {
   if (u.includes("carro") || u.includes("creta") || u.includes("veiculo")) return "Carro";
   if (u.includes("celular") || u.includes("telefone") || u.includes("vivo") || u.includes("claro")) return "Telefone";
   if (u.includes("picpay")) return "Picpay";
-  if (u.includes("fatura master") || u.includes("c6 bank") || u.includes("fatura c6")) return "Fatura Cartão";
+  if (u.includes("fatura master") || u.includes("c6 bank") || u.includes("fatura c6") || u.includes("santander")) return "Fatura Cartão";
   if (u.includes("iptu")) return "Outros";
   return cat.trim() || "Outros";
 }
@@ -277,23 +277,23 @@ function normalizarDataCartao(str: string): string {
   return s;
 }
 
-function normalizarTitularCartao(titular: string, banco: "C6 Bank" | "Sicredi"): string {
+function normalizarTitularCartao(titular: string, banco: "C6 Bank" | "Sicredi" | "Santander"): string {
   const raw = (titular || "").replace(/\s+/g, " ").trim();
-  if (banco === "C6 Bank") {
+  if (banco === "C6 Bank" || banco === "Santander") {
     const up = raw.toUpperCase();
     if (up.includes("LETICIA") || up.includes("LETÍCIA")) return "Letícia Roque";
     if (up.includes("VICTOR")) return "Victor Roque";
   }
-  return raw || (banco === "C6 Bank" ? "Victor Roque" : "Sicredi Master");
+  return raw || (banco === "C6 Bank" || banco === "Santander" ? "Victor Roque" : "Sicredi Master");
 }
 
 function extrairComprasDaAbaCartao(
   rows: any[][],
-  banco: "C6 Bank" | "Sicredi"
+  banco: "C6 Bank" | "Sicredi" | "Santander"
 ): { compras: any[]; mesesImportados: Set<string> } {
   const compras: any[] = [];
   const mesesImportados = new Set<string>();
-  const prefix = banco === "C6 Bank" ? "c6" : "sic";
+  const prefix = banco === "C6 Bank" ? "c6" : banco === "Santander" ? "santander" : "sic";
 
   for (let i = 0; i < rows.length; i++) {
     const r = rows[i] || [];
@@ -366,12 +366,13 @@ export async function syncDatabaseFromSpreadsheetTabs(): Promise<{
       }
     }
 
-    let [contasCasaRows, poupRows, salRows, c6Rows, sicrediRows] = await Promise.all([
+    let [contasCasaRows, poupRows, salRows, c6Rows, sicrediRows, santanderRows] = await Promise.all([
       fetchTab("Contas Casa"),
       fetchTab("Poupança & Metas"),
       fetchTab("Salários"),
       fetchTab("Cartão C6 Bank"),
       fetchTab("Cartão Sicredi"),
+      fetchTab("Cartão Santander"),
     ]);
 
     if (!contasCasaRows || contasCasaRows.length === 0) {
@@ -431,7 +432,7 @@ export async function syncDatabaseFromSpreadsheetTabs(): Promise<{
     const poupImportadas: any[] = [];
     let comprasCartaoAtualizadas = Array.isArray(currentDb.comprasCartao) ? [...currentDb.comprasCartao] : [];
 
-    // Importa Cartão C6 Bank e Cartão Sicredi diretamente das abas da planilha
+    // Importa Cartão C6 Bank, Cartão Sicredi e Cartão Santander diretamente das abas da planilha
     const c6Parsed = c6Rows && c6Rows.length > 0 ? extrairComprasDaAbaCartao(c6Rows, "C6 Bank") : null;
     if (c6Parsed && c6Parsed.compras.length > 0) {
       comprasCartaoAtualizadas = [
@@ -449,6 +450,17 @@ export async function syncDatabaseFromSpreadsheetTabs(): Promise<{
           (c: any) => !(c.banco === "Sicredi" && sicrediParsed.mesesImportados.has(c.mesFatura))
         ),
         ...sicrediParsed.compras,
+      ];
+    }
+
+    const santanderParsed =
+      santanderRows && santanderRows.length > 0 ? extrairComprasDaAbaCartao(santanderRows, "Santander") : null;
+    if (santanderParsed && santanderParsed.compras.length > 0) {
+      comprasCartaoAtualizadas = [
+        ...comprasCartaoAtualizadas.filter(
+          (c: any) => !(c.banco === "Santander" && santanderParsed.mesesImportados.has(c.mesFatura))
+        ),
+        ...santanderParsed.compras,
       ];
     }
 
@@ -472,7 +484,8 @@ export async function syncDatabaseFromSpreadsheetTabs(): Promise<{
           comprasCartaoAtualizadas.forEach((c: any) => {
             const importadoDaAba =
               (c.banco === "C6 Bank" && c6Parsed?.mesesImportados.has(c.mesFatura)) ||
-              (c.banco === "Sicredi" && sicrediParsed?.mesesImportados.has(c.mesFatura));
+              (c.banco === "Sicredi" && sicrediParsed?.mesesImportados.has(c.mesFatura)) ||
+              (c.banco === "Santander" && santanderParsed?.mesesImportados.has(c.mesFatura));
             if (importadoDaAba) return;
             const cDesc = (c.descricao || "").toLowerCase();
             if (cDesc.includes(descLimpa) || descLimpa.includes(cDesc)) {
